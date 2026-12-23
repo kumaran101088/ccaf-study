@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CCA-F Study Guide</title>
+<meta name="claude:search" content="A study guide for the Claude Certified Architect Foundations exam, organised by exam domain. Each section has short notes, diagrams, code examples, spot-the-bug exercises and its own quiz, plus a combined practice quiz and command reference pages. Light and dark themes, like an exam prep handbook or revision site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -303,6 +304,7 @@ footer { padding-block: 40px 64px; color: var(--muted); font-size: 0.9rem; }
     <a href="#context" data-view="context"><span class="n">16</span>Context window</a>
     <a href="#escalate" data-view="escalate"><span class="n">17</span>Escalation</a>
     <a href="#errctx" data-view="errctx"><span class="n">18</span>Error context</a>
+    <a href="#review" data-view="review"><span class="n">19</span>Multi-instance review</a>
     <a href="#refcli" data-view="refcli">CLI commands</a>
     <a href="#refslash" data-view="refslash">/ commands</a>
     <a href="#refmcp" data-view="refmcp">MCP commands</a>
@@ -468,6 +470,15 @@ footer { padding-block: 40px 64px; color: var(--muted); font-size: 0.9rem; }
             <div class="meta"><span class="best" data-best="api">Quiz not taken</span><span class="go">Study section 15 →</span></div>
           </div>
         </a>
+        <a class="card" href="#review">
+          <span class="num">19</span>
+          <div>
+            <h3>Multi-Instance and Multi-Pass Review</h3>
+            <p class="muted">Why a model reviewing its own work in the same session misses bugs, and the fix: an independent reviewer, per-file plus integration passes, and confidence-based routing.</p>
+            <ul><li>Self-review bias</li><li>Independent instance</li><li>Per-file passes</li><li>Integration pass</li><li>Confidence routing</li><li>Exam traps</li></ul>
+            <div class="meta"><span class="best" data-best="review">Quiz not taken</span><span class="go">Study section 19 →</span></div>
+          </div>
+        </a>
         <div class="group-h"><span class="eyebrow">Domain 5</span><h2>Context Management &amp; Reliability</h2></div>
         <a class="card" href="#context">
           <span class="num">16</span>
@@ -538,7 +549,7 @@ footer { padding-block: 40px 64px; color: var(--muted); font-size: 0.9rem; }
           <span class="num">?</span>
           <div>
             <h3>All quizzes</h3>
-            <p class="muted">Every question from the three sections in one place. Filter by section, shuffle, and see a per-section breakdown at the end.</p>
+            <p class="muted">Every question from all 19 sections in one place. Filter by section, shuffle, and see a per-section breakdown at the end.</p>
             <div class="meta"><span class="best" data-best="all">Not taken</span><span class="go">Start the full quiz →</span></div>
           </div>
         </a>
@@ -575,6 +586,7 @@ footer { padding-block: 40px 64px; color: var(--muted); font-size: 0.9rem; }
           <li>Summaries round exact numbers, percentages and dates. Keep them in a <b>case-facts block</b> sent fresh every turn. Long documents go <b>at the top</b>, the question <b>at the bottom</b>; wrap sections in <b>XML tags</b>; trim tool results to the fields needed.</li>
           <li>Escalate on: an <b>explicit request for a human</b> (immediately, no investigating first), a <b>policy gap</b>, or <b>no meaningful progress</b>. Frustration, complexity, sentiment scores and self-rated confidence are <b>not</b> triggers on their own.</li>
           <li>A failing subagent reports <b>what was attempted, what error (category + retryable?), access failure vs empty, partial results</b>. Have fallback paths, and tell Claude about a failure <b>after the first attempt</b>, not after all retries.</li>
+          <li>Review with a <b>separate instance</b> that never saw the generator's reasoning. Big PRs: <b>per-file passes + one cross-file integration pass</b>. Use per-finding <b>confidence</b> to route work to humans, never to drop findings.</li>
         </ol>
       </div>
     </div>
@@ -587,6 +599,7 @@ footer { padding-block: 40px 64px; color: var(--muted); font-size: 0.9rem; }
         <li>The "Continue the loop correctly" and "Skipping history on tool results" videos drift into general chat-prompting advice. This guide uses the technical meaning from the other videos.</li>
         <li>Current Claude Code lets subagents spawn their own subagents up to a depth limit (default 3). For the exam, follow the course: don't give subagents the Agent tool, and always set <code>tools</code> explicitly.</li>
         <li>Code follows the current Anthropic Python SDK and Claude Agent SDK docs (October 2026). Your best quiz scores are saved in this browser only.</li>
+        <li>Section 19 (task 4.6) isn't from a Tutorial Dojo transcript: it's written from the exam guide's task statement and public CCA-F prep material (December 2026).</li>
       </ul>
     </div>
   </footer>
@@ -691,6 +704,7 @@ footer { padding-block: 40px 64px; color: var(--muted); font-size: 0.9rem; }
         </div>
         <p class="muted" style="font-size:0.92rem">The course covers these four. The current API can also return <code>pause_turn</code> and <code>refusal</code>; your default branch catches them.</p>
         <div class="trap"><span class="lbl">Exam trap</span><p>"A tool result came back, so the agent is finished." Wrong. A tool result is the middle of the process. The only normal exit is <code>end_turn</code> with no pending tool calls, and the model should get the last word to turn raw data into an answer.</p></div>
+              <div class="key"><p><strong>Model-driven, not a fixed script</strong> <span class="pill stop">exam guide 1.1</span> In an agentic loop <b>Claude decides</b> which tool to call next from what it has learned so far. That's the difference from a pre-configured decision tree or a fixed tool sequence written in code, where your program decides every step. Use a fixed sequence only when the steps never change (see prompt chaining in section 02).</p></div>
       </section>
 
       <section class="sub" id="l-branch">
@@ -837,6 +851,7 @@ print(run_agent("Compare the weather in Chennai and Mumbai."))</code></pre>
             </tbody>
           </table>
         </div>
+              <div class="key"><p><strong>How the exam guide frames caps</strong> <span class="pill stop">exam guide 1.1</span> Using an arbitrary iteration cap as the <b>main</b> way to stop the loop is listed as an anti-pattern, along with parsing Claude's text for "I'm done". <code>stop_reason</code> ("tool_use" → continue, "end_turn" → stop) is what ends the loop. The cap above is only a <b>safety net</b> for a loop that never reaches <code>end_turn</code>.</p></div>
       </section>
 
       <section class="sub" id="l-bugs">
@@ -909,8 +924,10 @@ messages.append({"role": "assistant", "content": response.content})</code></pre>
       <div class="toc">
         <button type="button" data-go="h-flow">Communication flow</button>
         <button type="button" data-go="h-decomp">Decomposition</button>
+        <button type="button" data-go="h-adapt">Fixed vs adaptive plans</button>
         <button type="button" data-go="h-context">Passing context</button>
         <button type="button" data-go="h-agg">Aggregation</button>
+        <button type="button" data-go="h-prov">Provenance</button>
         <button type="button" data-go="h-errors">Error handling</button>
         <button type="button" data-go="h-diag">Diagnosing output</button>
         <button type="button" data-go="h-related">Multi-agent &amp; RAG</button>
@@ -998,6 +1015,18 @@ messages.append({"role": "assistant", "content": response.content})</code></pre>
             </tbody>
           </table>
         </div>
+              <div class="key"><p><strong>Choose subagents per request, and split scope cleanly</strong> <span class="pill stop">exam guide 1.2</span> A good coordinator <b>picks only the subagents a request needs</b> (a simple factual question may need one) instead of always running the full pipeline. When several subagents research one topic, give each a <b>distinct slice</b> (different subtopics or different source types) so they don't duplicate each other.</p></div>
+      </section>
+
+      <section class="sub" id="h-adapt">
+        <h2>Fixed or adaptive decomposition <span class="pill stop">exam guide 1.2 · 1.6</span></h2>
+        <p>There are two ways to split a big task. Pick by asking: <b>do I know the steps before I start?</b></p>
+        <div class="compare">
+          <div class="good"><h4>Prompt chaining (fixed)</h4><p>A set sequence of steps, each using the previous output.</p><p class="muted">Steps known and the same every time: "check style → check security → summarize".</p></div>
+          <div class="good"><h4>Adaptive decomposition</h4><p>The plan comes <b>from what the first step finds</b>, and subtasks are added, dropped or reprioritized as evidence appears.</p><p class="muted">Open-ended work: "find why this regression happens", "add tests to a legacy codebase".</p></div>
+        </div>
+        <p>For open-ended tasks the guide's pattern is: <b>map the structure first</b>, find the high-impact areas, then make a <b>prioritized plan</b> you revise as you learn.</p>
+        <div class="trap"><span class="lbl">Too-narrow decomposition</span><p>A report on "AI in creative industries" only covers visual arts. Every subagent did its job, and the logs show the coordinator only created visual-arts subtasks. The root cause is the <b>coordinator's decomposition</b>, not the search or synthesis agents. Check what was assigned before blaming the workers.</p></div>
       </section>
 
       <section class="sub" id="h-context">
@@ -1049,6 +1078,28 @@ task = build_subagent_task(
           <div class="good"><h4>Strong aggregation</h4><p>Leads with the main insight, links findings across reports, drops repetition, explains how results relate.</p></div>
         </div>
         <div class="key"><p><strong>Contradictions aren't always conflicts.</strong> "Strong revenue growth" and "severe operational risk" can both be true. A strong coordinator explains how they relate (short-term success, long-term threat) instead of picking one or listing both without comment.</p></div>
+              <div class="key"><p><strong>Iterate until coverage is good enough</strong> <span class="pill stop">exam guide 1.2</span> After synthesis, the coordinator checks the draft for <b>gaps</b>, sends <b>targeted follow-up queries</b> to the right subagents, and re-runs synthesis. It repeats until coverage is sufficient, rather than accepting the first draft.</p></div>
+      </section>
+
+      <section class="sub" id="h-prov">
+        <h2>Keeping provenance through synthesis <span class="pill stop">exam guide 5.6</span></h2>
+        <p><b>Provenance</b> means where a claim came from. Summarizing loses it unless you keep it on purpose, so subagents return <b>claim → source</b> mappings and the coordinator keeps them when it combines findings.</p>
+        <div class="code">
+          <div class="cap"><span>one claim, as a subagent returns it</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-json">{
+  "claim": "The market was $36B in 2025",
+  "source": "Peer-reviewed study, Journal X",
+  "url": "https://example.org/study",
+  "excerpt": "...estimated at $36B (95% CI ±$6B)...",
+  "published": "2026-03-10"
+}</code></pre>
+        </div>
+        <ul>
+          <li><b>Conflicting figures:</b> keep both, each with its source and method, and <b>annotate the conflict</b>. Don't pick one arbitrarily or average them.</li>
+          <li><b>Dates:</b> require publication or collection dates, so two numbers from different years aren't mistaken for a contradiction.</li>
+          <li><b>Format by content:</b> financial figures as tables, news as prose, technical findings as lists. Don't force one format on everything.</li>
+        </ul>
+              <div class="key"><p><strong>Well-established vs contested</strong> <span class="pill stop">exam guide 5.6</span> Structure the final report in two parts: <b>well-established findings</b> (sources agree) and <b>contested findings</b> (sources disagree), keeping each source's own wording and method. Let the coordinator reconcile the conflicting values, with their sources, before synthesis.</p></div>
       </section>
 
       <section class="sub" id="h-errors">
@@ -1105,6 +1156,7 @@ def handle_subagent_result(result, retry_fn, attempt=0, max_retries=3):
 
       <section class="sub" id="h-related">
         <h2>Related: multi-agent workflows and RAG</h2>
+        <div class="key"><p><strong>Not on the exam</strong> <span class="pill stop">exam guide: out of scope</span> Embeddings and vector databases are on the guide's out-of-scope list, so you don't need their internals. Knowing <b>when</b> retrieval helps (finding one specific detail in a long history) is still useful.</p></div>
         <div class="grid4">
           <div><span class="t">Orchestrator</span><span class="d">Directs the work rather than doing it. Claude can be the orchestrator or a subagent.</span></div>
           <div><span class="t">Tools per role</span><span class="d">Research agent gets web search; code agent gets a runtime.</span></div>
@@ -1156,7 +1208,7 @@ def handle_subagent_result(result, retry_fn, attempt=0, max_retries=3):
       <div class="summary">
         <span class="eyebrow">60-second summary</span>
         <ul>
-          <li>Renamed <code>Task</code> → <code>Agent</code> in Claude Code v2.1.63. Put <code>"Agent"</code> in <code>allowedTools</code>.</li>
+          <li>Renamed <code>Task</code> → <code>Agent</code> in Claude Code v2.1.63. Put <code>"Agent"</code> in <code>allowedTools</code>; the old name <code>"Task"</code> still works as an alias, and it's the name the exam guide uses.</li>
           <li>Without it in the coordinator's allowedTools, no subagent ever runs (and nothing crashes).</li>
           <li>Give every subagent an explicit <code>tools</code> list, and never include <code>Agent</code> in it.</li>
           <li>Several Agent calls in <b>one response</b> run in parallel. Total time ≈ slowest subagent.</li>
@@ -1222,6 +1274,8 @@ for block in getattr(message, "content", None) or []:
     if isinstance(block, ToolUseBlock) and block.name in ("Task", "Agent"):
         print("Subagent invoked:", block.input.get("subagent_type"))</code></pre>
         </div>
+              <div class="key"><p><strong>Exam wording</strong> <span class="pill stop">exam guide 1.3</span> The guide still says the coordinator needs <code>"Task"</code> in <code>allowedTools</code>. It's the same tool as <code>"Agent"</code> here (renamed), so treat either name as "the tool that launches subagents".</p></div>
+              <div class="key"><p><strong>What goes in the prompts</strong> <span class="pill stop">exam guide 1.3</span> <b>Coordinator prompt:</b> state the research <b>goal and the quality criteria</b> ("cover regulation, market size and competitors; every claim needs a source"), not a step-by-step procedure, so it can adapt. <b>Subagent prompt:</b> include the <b>complete prior findings</b> it needs (for example, the search results and document analysis for the synthesis subagent). <b>Subagent output:</b> keep <b>content separate from metadata</b> (source URL, document name, page number) so attribution survives synthesis.</p></div>
       </section>
 
       <section class="sub" id="t-mistakes">
@@ -1233,7 +1287,7 @@ for block in getattr(message, "content", None) or []:
               <tr><td><code>Agent</code> missing from coordinator</td><td>Subagents never run; coordinator does it all, slowly</td><td>Add <code>"Agent"</code> to <code>allowed_tools</code></td></tr>
               <tr><td>No <code>tools</code> on a subagent</td><td>Inherits parent's tools, delegation included</td><td>Always list tools explicitly</td></tr>
               <tr><td><code>Agent</code> in a subagent's tools</td><td>Subagents spawning subagents, runaway nesting</td><td>Never give subagents the Agent tool</td></tr>
-              <tr><td><code>"Task"</code> in allowedTools</td><td>Delegation doesn't work on current SDKs</td><td>Write <code>"Agent"</code></td></tr>
+              <tr><td><code>"Task"</code> in allowedTools</td><td>Nothing breaks: <code>"Task"</code> is still accepted as an alias for <code>"Agent"</code>; it's just the older name</td><td>Prefer <code>"Agent"</code> in new code; expect <code>"Task"</code> in exam questions</td></tr>
             </tbody>
           </table>
         </div>
@@ -1285,6 +1339,7 @@ Wait until every subagent has returned, then synthesize one final report."""</co
           <div><span class="t">Collect all results</span><span class="d">Synthesize only after every parallel task returns.</span></div>
           <div><span class="t">Clear prompts up front</span><span class="d">You can't easily debug or correct agents mid-flight.</span></div>
         </div>
+              <div class="key"><p><strong>Several concerns in one request</strong> <span class="pill stop">exam guide 1.4</span> A customer writes about a late order <b>and</b> a wrong charge. Split it into separate items, investigate them <b>in parallel</b> with the shared context (customer ID, order history), then write <b>one combined resolution</b>. Mock 3 Q35 tested exactly this.</p></div>
       </section>
 
       <section class="sub" id="t-choose">
@@ -1350,7 +1405,7 @@ Wait until every subagent has returned, then synthesize one final report."""</co
     },
 )</code></pre>
         </div>
-        <details class="bug"><summary>Answer to bug 1</summary><div class="body"><p>Three issues: <code>"Task"</code> should be <code>"Agent"</code>, so delegation never happens. The subagent has no <code>tools</code> list, so it inherits everything. And "Continue analyzing the issue" gives no objective, context, constraints or output format.</p></div></details>
+        <details class="bug"><summary>Answer to bug 1</summary><div class="body"><p>Two real issues: the subagent has no <code>tools</code> list, so it inherits everything; and "Continue analyzing the issue" gives no objective, context, constraints or output format. <code>"Task"</code> in <code>allowed_tools</code> is the old name, but it still works as an alias for <code>"Agent"</code>; prefer <code>"Agent"</code> in new code.</p></div></details>
         <div class="code">
           <div class="cap"><span>Bug 2</span><button type="button" class="copy">Copy</button></div>
 <pre><code class="language-python">"helper": AgentDefinition(
@@ -1403,6 +1458,7 @@ Wait until every subagent has returned, then synthesize one final report."""</co
         <button type="button" data-go="k-compare">Pre vs Post</button>
         <button type="button" data-go="k-rules">Exit codes &amp; JSON</button>
         <button type="button" data-go="k-sdk">Hooks in the SDK</button>
+        <button type="button" data-go="k-guide">Guide examples</button>
         <button type="button" data-go="k-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="k-quiz">Section quiz</button>
       </div>
@@ -1724,6 +1780,52 @@ asyncio.run(main())</code></pre>
         <p class="muted" style="font-size:0.92rem">Hooks matching the same event run in parallel, so write each one to work on its own. Async "fire and forget" hooks (<code>{"async_": True}</code>) are fine for logging, but they can't block or modify anything.</p>
       </section>
 
+      <section class="sub" id="k-guide">
+        <h2>The exam guide's hook examples <span class="pill stop">exam guide 1.4 · 1.5</span></h2>
+        <p>Hooks give <b>deterministic</b> guarantees: the code runs every time. Prompt instructions give <b>probabilistic</b> compliance: they work most of the time, and the guide reminds you that a non-zero failure rate is unacceptable for steps like identity checks before money moves. Three patterns the guide names:</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Pattern</th><th>Hook</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><b>Prerequisite gate</b></td><td>PreToolUse on <code>process_refund</code></td><td>Blocks the refund until <code>get_customer</code> has returned a <b>verified</b> customer ID in this session</td></tr>
+              <tr><td><b>Policy threshold</b></td><td>PreToolUse on <code>process_refund</code></td><td>Blocks refunds <b>over $500</b> and tells Claude to <b>escalate to a human</b> instead</td></tr>
+              <tr><td><b>Data normalization</b></td><td>PostToolUse on MCP tools</td><td>Turns mixed formats (Unix timestamps, ISO 8601 strings, numeric status codes) into one format <b>before Claude reads them</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code">
+          <div class="cap"><span>refund_hooks.py · Agent SDK</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-python">import json
+from datetime import datetime, timezone
+
+verified = set()          # customer IDs that get_customer has verified this session
+STATUS = {1: "shipped", 2: "delivered", 3: "returned"}
+
+def deny(reason):
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse",
+            "permissionDecision": "deny", "permissionDecisionReason": reason}}
+
+async def refund_gate(input_data, tool_use_id, context):
+    args = input_data["tool_input"]
+    if args["customer_id"] not in verified:
+        return deny("Verify the customer with get_customer before any refund.")
+    if args["amount"] > 500:
+        return deny("Refunds over $500 need a human. Escalate with a handoff summary.")
+    return {}
+
+async def normalize(input_data, tool_use_id, context):
+    data = json.loads(input_data["tool_response"])
+    if isinstance(data.get("created"), int):            # Unix timestamp -> ISO 8601
+        data["created"] = datetime.fromtimestamp(data["created"], timezone.utc).isoformat()
+    if isinstance(data.get("status"), int):             # numeric code -> word
+        data["status"] = STATUS.get(data["status"], "unknown")
+    return {"hookSpecificOutput": {"hookEventName": "PostToolUse",
+            "updatedToolOutput": json.dumps(data)}}
+# (a third hook on get_customer adds the ID to `verified` when the lookup succeeds)</code></pre>
+        </div>
+        <div class="key"><p><strong>Rule from the guide:</strong> when a business rule must <b>always</b> hold, choose a hook over a prompt instruction.</p></div>
+      </section>
+
       <section class="sub" id="k-bugs">
         <h2>Spot the bug</h2>
         <div class="code">
@@ -1801,6 +1903,7 @@ def gate(block):
         <button type="button" data-go="d-bound">"vs similar tools"</button>
         <button type="button" data-go="d-tooluse">Tool use basics</button>
         <button type="button" data-go="d-vision">Vision</button>
+        <button type="button" data-go="d-builtin">Built-in tools</button>
         <button type="button" data-go="d-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="d-quiz">Section quiz</button>
       </div>
@@ -1984,7 +2087,7 @@ def gate(block):
             </tbody>
           </table>
         </div>
-        <p class="muted" style="font-size:0.92rem">Current API details: with <code>any</code> or <code>tool</code>, Claude doesn't write explanatory text before the tool call. The newest models (Opus 5.5, Sonnet 5.5) reject <code>any</code> and <code>tool</code> with a 400 error; Anthropic recommends <code>auto</code> with strict tool use or structured outputs instead. Learn all four modes for the exam.</p>
+        <p class="muted" style="font-size:0.92rem">Current API details: with <code>any</code> or <code>tool</code>, Claude doesn't write explanatory text before the tool call. Opus 5.5 and Sonnet 5.5, and the newer Opus 5.6 and Sonnet 5.6, reject <code>any</code> and <code>tool</code> with a 400 error; Anthropic recommends <code>auto</code> with strict tool use or structured outputs instead. Learn all four modes for the exam.</p>
         <div class="code">
           <div class="cap"><span>forcing one tool (Haiku and older models)</span><button type="button" class="copy">Copy</button></div>
 <pre><code class="language-python">response = client.messages.create(
@@ -1995,10 +2098,12 @@ def gate(block):
     messages=[{"role": "user", "content": "Where is ORD-12345?"}],
 )</code></pre>
         </div>
+              <div class="key"><p><strong>When to use each mode</strong> <span class="pill stop">exam guide 2.3 · 4.3</span> <b>"any"</b>: the model must call a tool rather than reply in text, for example several extraction schemas exist and the document type is unknown, so it must pick one. <b>Forced</b> <code>{"type": "tool", "name": "extract_metadata"}</code>: make one tool run <b>first</b> (metadata before enrichment), then handle the later steps in follow-up turns. <b>"auto"</b>: the model may answer in text.</p></div>
       </section>
 
       <section class="sub" id="d-vision">
         <h2>Claude Vision and multimodal inputs</h2>
+        <div class="key"><p><strong>Not on the exam</strong> <span class="pill stop">exam guide: out of scope</span> Vision (image inputs) is on the guide's out-of-scope list. Skim this part; it won't be tested.</p></div>
         <p>Multimodal means more than one kind of input. You can send text and images in the same message, and Claude reasons over both together: it understands what an image means, not just what's in it.</p>
         <div class="grid4">
           <div><span class="t">Text in images</span><span class="d">Error screenshots, scanned receipts, handwritten notes.</span></div>
@@ -2028,6 +2133,24 @@ response = client.messages.create(
 )</code></pre>
         </div>
         <div class="key"><p><strong>Better input, better output:</strong> a clear, cropped screenshot beats a blurry angled photo, and a specific question beats "what do you see?".</p></div>
+      </section>
+
+      <section class="sub" id="d-builtin">
+        <h2>Claude Code's built-in tools <span class="pill stop">exam guide 2.5</span></h2>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Need</th><th>Tool</th></tr></thead>
+            <tbody>
+              <tr><td>Find text <b>inside</b> files (a function name, an error string)</td><td><b>Grep</b></td></tr>
+              <tr><td>Find files by <b>name or path pattern</b> (<code>**/*.test.tsx</code>)</td><td><b>Glob</b></td></tr>
+              <tr><td>Change part of a file</td><td><b>Edit</b>: the text to replace must match <b>exactly once</b></td></tr>
+              <tr><td>Edit fails because that text appears several times</td><td>Add surrounding lines so the match is unique; if that can't work, <b>Read</b> the file and <b>Write</b> the full new version</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Explore <b>incrementally</b>: Grep for the entry points, Read those files, then follow the imports, instead of reading everything up front.</p>
+        <div class="trap"><span class="lbl">Grep vs Glob</span><p>"Find every file that calls <code>processRefund</code>" searches file <b>contents</b>, so it's Grep. "Find every <code>*.test.tsx</code> file" matches file <b>names</b>, so it's Glob.</p></div>
+              <div class="key"><p><strong>Tracing a function through wrappers</strong> <span class="pill stop">exam guide 2.5</span> If wrapper modules re-export a helper under other names (<code>formatCurrency</code> as <code>renderInvoiceAmount</code>), first <b>list every exported name</b> by reading the wrappers, then Grep for each name across the codebase. Mock 3 Q1 tested this.</p></div>
       </section>
 
       <section class="sub" id="d-bugs">
@@ -2359,6 +2482,15 @@ def create_ticket(args: dict) -> dict:
   "suggested_action": "retry_later"
 }</code></pre>
         </div>
+              <div class="key"><p><strong>The guide's field names</strong> <span class="pill stop">exam guide 2.2</span> For MCP tools, mark a failure with <code>isError: true</code> on the tool result, and put the details in fields such as <code>errorCategory</code> (transient, validation, business, permission) and <code>isRetryable</code>. Same idea as <code>error_type</code> and <code>retryable</code> above; expect the guide's names in questions. A subagent should <b>recover locally</b> when it can (retry a transient error itself) and pass up only what it can't fix, with partial results.</p></div>
+        <div class="code">
+          <div class="cap"><span>an MCP tool result that reports a failure</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-json">{
+  "isError": true,
+  "content": [{ "type": "text",
+    "text": "{\"errorCategory\": \"transient\", \"isRetryable\": true, \"message\": \"Order service timed out after 10 s\"}" }]
+}</code></pre>
+        </div>
       </section>
 
       <section class="sub" id="e-code">
@@ -2480,6 +2612,7 @@ if len(results) == 0:
         <button type="button" data-go="m-perms">Tool permissions</button>
         <button type="button" data-go="m-diag">Diagnosing</button>
         <button type="button" data-go="m-sdk">In the SDK</button>
+        <button type="button" data-go="m-res">Resources &amp; community servers</button>
         <button type="button" data-go="m-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="m-quiz">Section quiz</button>
       </div>
@@ -2717,6 +2850,21 @@ asyncio.run(main())</code></pre>
         </div>
       </section>
 
+      <section class="sub" id="m-res">
+        <h2>MCP resources and community servers <span class="pill stop">exam guide 2.4</span></h2>
+        <p>An MCP server can offer more than tools. Two of its building blocks matter here:</p>
+        <div class="compare">
+          <div class="good"><h4>Tool</h4><p>The <b>model</b> decides to call it, to act or look something up.</p></div>
+          <div class="good"><h4>Resource</h4><p>Read-only data with a URI (a document list, a schema) that the <b>application</b> lists and attaches as context.</p></div>
+        </div>
+        <ul>
+          <li><b>Content catalogs as resources:</b> expose "what exists" (documents, database schemas, issue summaries) as a resource, so the agent sees it up front instead of making many exploratory tool calls.</li>
+          <li><b>Community servers for standard integrations:</b> for GitHub, Jira and the like, use an existing community MCP server. Build a custom server only for workflows specific to your team.</li>
+          <li><b>Discovery:</b> tools from every configured server are discovered when the client connects.</li>
+        </ul>
+              <div class="key"><p><strong>Make the agent prefer the better tool</strong> <span class="pill stop">exam guide 2.4</span> If your MCP tool is more capable than a built-in one (a code-search server vs plain Grep), give it a <b>detailed description</b> that says what it does better and when to use it. Otherwise the agent tends to fall back on the built-in tool it already knows.</p></div>
+      </section>
+
       <section class="sub" id="m-bugs">
         <h2>Spot the bug</h2>
         <div class="code">
@@ -2851,6 +2999,7 @@ git add .mcp.json &amp;&amp; git commit -m "add notion"</code></pre>
           <li><div><b>Does any tool belong to another part of the system?</b> Tools for a different workflow phase go to the agent that owns that phase.</div></li>
         </ol>
         <div class="key"><p><strong>Right-sizing, not minimalism:</strong> the minimum tool set that makes the agent fully capable of its role. An agent growing past 20 tools is a <em>design signal</em> to redesign, not a reason to keep adding.</p></div>
+              <div class="key"><p><strong>The guide's numbers</strong> <span class="pill stop">exam guide 2.3</span> The exam guide contrasts an agent with <b>18 tools</b> (worse selection) against giving each agent the <b>4–5 tools</b> its role needs. Use those numbers in exam answers; the ranges above are the course's guideline.</p></div>
       </section>
 
       <section class="sub" id="s-roles">
@@ -2897,6 +3046,8 @@ git add .mcp.json &amp;&amp; git commit -m "add notion"</code></pre>
           </svg>
           <figcaption>Each agent reaches only its own tools. No agent reaches into another's territory.</figcaption>
         </figure>
+              <div class="key"><p><strong>Scoped cross-role tools</strong> <span class="pill stop">exam guide 2.3</span> When one role often needs a single thing from another role, give it a <b>narrow tool</b> for just that, not the other role's whole toolset. Example: a synthesis agent that keeps needing to check facts gets a <code>verify_fact</code> tool, not full web search.</p></div>
+              <div class="key"><p><strong>Constrain generic tools</strong> <span class="pill stop">exam guide 2.3</span> Replace an open-ended tool with a narrower one that checks its input. Example: swap a generic <code>fetch_url</code> for <code>load_document</code>, which only accepts valid document URLs. Agents given tools outside their role tend to misuse them, such as a synthesis agent starting its own web searches.</p></div>
       </section>
 
       <section class="sub" id="s-process">
@@ -3143,6 +3294,7 @@ options = ClaudeAgentOptions(
           <div><span class="t">Imports</span><span class="d"><code>@path/to/file.md</code> pulls in another file (up to 4 levels deep). Tidier, but it still all loads at start.</span></div>
         </div>
         <div class="key"><p><strong>Chat instructions are for this session. CLAUDE.md is for every session.</strong> If a rule only matters once, say it in the conversation. Run <code>/init</code> to generate a starter CLAUDE.md from your codebase.</p></div>
+              <div class="key"><p><strong>Keep it modular</strong> <span class="pill stop">exam guide 3.1</span> When the project CLAUDE.md grows too big, split it into focused files (<code>testing.md</code>, <code>api-conventions.md</code>, <code>deployment.md</code>), either as <code>.claude/rules/</code> files or pulled in with <code>@path</code> imports. In a monorepo, each package's CLAUDE.md can <code>@import</code> only the standards files that package needs.</p></div>
       </section>
 
       <section class="sub" id="c-dir">
@@ -3461,6 +3613,8 @@ then follow the request path for the feature the user asked about.
 Never modify files.</code></pre>
         </div>
         <div class="trap"><span class="lbl">Exam vs current behavior: allowed-tools</span><p>The course describes <code>allowedTools</code> as a fence: only listed tools are allowed, everything else is blocked. In current Claude Code, the field is spelled <code>allowed-tools</code> and <b>pre-approves</b> the listed tools (no permission prompt); it doesn't by itself remove the others. To actually block tools, add <code>disallowed-tools</code> as above, or run the skill with <code>context: fork</code> in a subagent with a restricted tool list. For the exam, the idea is "restrict a read-only skill to read tools".</p></div>
+              <div class="key"><p><strong>The three frontmatter fields the guide names</strong> <span class="pill stop">exam guide 3.2</span> <code>context: fork</code> runs a skill with verbose or exploratory output in an isolated subagent. <code>allowed-tools</code> limits what it can use (for example, file writes only, so nothing destructive runs). <code>argument-hint</code> shows the parameter to type when someone runs it without one. Shared slash commands live in <code>.claude/commands/</code> (in git, for the team); personal ones in <code>~/.claude/commands/</code>.</p></div>
+        <div class="trap"><span class="lbl">Personal versions of a team skill: what the guide says</span><p>The guide says personal skill variants go in <code>~/.claude/skills/</code> <b>under a different name</b>, so teammates aren't affected. Mock 3 Q12 (a third-party mock) preferred the same name, relying on personal-over-project precedence. If an exam question asks how to keep a personal variant without affecting teammates, the guide's answer is a <b>personal skill with a different name</b>.</p></div>
       </section>
 
       <section class="sub" id="k2-disc">
@@ -3594,6 +3748,7 @@ description: Run prettier after every file edit.
         <button type="button" data-go="r-fork">What is context: fork</button>
         <button type="button" data-go="r-agents">Agent types</button>
         <button type="button" data-go="r-when">When to fork</button>
+        <button type="button" data-go="r-plan">Plan mode vs direct</button>
         <button type="button" data-go="r-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="r-quiz">Section quiz</button>
       </div>
@@ -3800,6 +3955,15 @@ Return ONLY a summary table: file, issue, severity (high/med/low), suggested fix
         <p class="muted" style="font-size:0.92rem">Don't confuse the skill setting <code>context: fork</code> (isolated, fresh context) with the newer built-in <code>fork</code> subagent type, which deliberately copies the conversation so far.</p>
       </section>
 
+      <section class="sub" id="r-plan">
+        <h2>Plan mode or direct execution <span class="pill stop">exam guide 3.4</span></h2>
+        <div class="compare">
+          <div class="good"><h4>Plan mode</h4><p>Large, multi-file, architectural or unclear changes: splitting a monolith, a library migration across 45 files, choosing between designs.</p><p class="muted">Claude reads and proposes a plan before changing anything. Start it with <code>claude --permission-mode plan</code>.</p></div>
+          <div class="good"><h4>Direct execution</h4><p>Small, well-scoped changes: one bug with a clear stack trace, a validation check in one function.</p><p class="muted">Planning first would only add time.</p></div>
+        </div>
+        <p>You can <b>combine</b> them: plan first to explore and agree the approach, then switch to execution. For noisy discovery, the built-in <b>Explore</b> subagent (above) reads in its own context and returns only a summary, so your main conversation stays small.</p>
+      </section>
+
       <section class="sub" id="r-bugs">
         <h2>Spot the bug</h2>
         <div class="code">
@@ -3881,6 +4045,8 @@ context: fork
         <button type="button" data-go="p-ci">The CI recipe</button>
         <button type="button" data-go="p-md">CLAUDE.md in CI</button>
         <button type="button" data-go="p-iso">Session isolation</button>
+        <button type="button" data-go="p-review">Re-reviews</button>
+        <button type="button" data-go="p-sess">Resume, fresh or fork</button>
         <button type="button" data-go="p-gha">Full pipeline</button>
         <button type="button" data-go="p-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="p-quiz">Section quiz</button>
@@ -4060,6 +4226,37 @@ jq -r '.session_id, .total_cost_usd' review.json         # metadata</code></pre>
         </div>
       </section>
 
+      <section class="sub" id="p-review">
+        <h2>Re-reviews in CI <span class="pill stop">exam guide 3.6</span></h2>
+        <p>For reviewing a large pull request (per-file passes plus an integration pass, and an independent reviewer), see <a href="#review">section 19</a>. Two more CI points from the guide:</p>
+        <ul>
+          <li><b>Incremental re-review:</b> after new commits, include the <b>earlier findings</b> in the prompt and ask only for <b>new or still-unfixed</b> issues, so the bot doesn't repeat its old comments.</li>
+          <li><b>No duplicate test ideas:</b> give Claude the <b>existing test files</b>, so it doesn't suggest tests that already exist.</li>
+        </ul>
+      </section>
+
+      <section class="sub" id="p-sess">
+        <h2>Resume, start fresh, or fork a session <span class="pill stop">exam guide 1.7</span></h2>
+        <p>A <b>session</b> is one conversation with its whole history. You can come back to it instead of starting again.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Choice</th><th>When</th><th>Claude Code</th><th>Agent SDK</th></tr></thead>
+            <tbody>
+              <tr><td><b>Resume</b></td><td>The earlier context is <b>still true</b></td><td><code>claude --resume</code> (pick, or give a name or ID); <code>--continue</code> for the most recent</td><td><code>resume=session_id</code></td></tr>
+              <tr><td><b>Start fresh with a summary</b></td><td>Earlier tool results are <b>stale</b> (files changed a lot), or the session has degraded</td><td>New session with a short summary of the findings</td><td>New <code>query()</code> with the summary in the prompt</td></tr>
+              <tr><td><b>Fork</b></td><td>Try <b>two approaches</b> from the same starting analysis and keep both</td><td><code>claude -r &lt;id&gt; --fork-session</code></td><td><code>fork_session=True</code> (Python) / <code>forkSession</code> (TS), with <code>resume</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code">
+          <div class="cap"><span>name, resume, branch</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-bash">claude -n "payment-refactor"                      # name the session (or /rename inside it)
+claude --resume "payment-refactor"                # come back to it later
+claude --resume "payment-refactor" --fork-session # a copy to try another approach; original untouched</code></pre>
+        </div>
+        <div class="trap"><span class="lbl">Resuming after files changed</span><p>A resumed session remembers files as they were when Claude read them. If some changed since, <b>tell Claude which files changed</b> so it re-reads them. If most of what it read has changed, start fresh with a summary instead.</p></div>
+      </section>
+
       <section class="sub" id="p-gha">
         <h2>Putting it together: a PR review job</h2>
         <div class="code">
@@ -4173,6 +4370,7 @@ claude -p "Review this diff" --allowedTools "Bash,Edit,Write" --output-format js
       <h1>Match Criteria and Few-Shot Examples</h1>
       <p class="lede">A code reviewer that floods developers with false positives soon gets ignored. The problem usually isn't Claude's ability but a vague prompt. This section is about turning "be careful" into rules Claude can apply the same way every time.</p>
       <div class="toc">
+        <button type="button" class="q-chip" data-go="f-recap">8-step summary</button>
         <button type="button" data-go="f-d4">Domain 4 map</button>
         <button type="button" data-go="f-conf">Why "be conservative" fails</button>
         <button type="button" data-go="f-match">Explicit match criteria</button>
@@ -4181,6 +4379,7 @@ claude -p "Review this diff" --allowedTools "Bash,Edit,Write" --output-format js
         <button type="button" data-go="f-many">How many</button>
         <button type="button" data-go="f-why">Show the reasoning</button>
         <button type="button" data-go="f-tcf">Task · Constraints · Format</button>
+        <button type="button" data-go="f-iter">Iterative refinement</button>
         <button type="button" data-go="f-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="f-quiz">Section quiz</button>
       </div>
@@ -4200,6 +4399,26 @@ claude -p "Review this diff" --allowedTools "Bash,Edit,Write" --output-format js
         </ul>
       </div>
 
+      <section class="sub" id="f-recap">
+        <h2>Very short summary: the 8 steps</h2>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Step</th><th>Key idea</th></tr></thead>
+            <tbody>
+              <tr><td><b>1. False positives</b></td><td>A false alarm. Too many and developers ignore <b>all</b> findings. Precision = real ÷ flagged</td></tr>
+              <tr><td><b>2. "Be conservative" fails</b></td><td>Vague feelings (<b>confidence-based filtering</b>) <span class="pill no">no</span> → named categories (<b>categorical decision</b>) <span class="pill go">yes</span></td></tr>
+              <tr><td><b>3. Explicit criteria</b></td><td><b>Category + what qualifies + what doesn't</b>, plus an example and severity</td></tr>
+              <tr><td><b>4. Non-matches</b></td><td><b>Acceptable patterns</b>, <b>scope exclusions</b>, <b>edge cases</b> (<code>unclear</code> / nullable, to prevent fabrication)</td></tr>
+              <tr><td><b>5. Few-shot</b></td><td>Examples come <b>after</b> criteria, used when output is still inconsistent or layouts differ</td></tr>
+              <tr><td><b>6. How many</b></td><td><b>2–4 targeted</b> examples, each a <b>different</b> tricky case</td></tr>
+              <tr><td><b>7. Reasoning</b></td><td>Input → <b>reasoning</b> → output teaches <b>how to decide</b></td></tr>
+              <tr><td><b>8. Task · Constraints · Format</b></td><td>The job · the limits · the shape ("as a…" = format)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key"><p><strong>Order:</strong> Criteria → Non-matches → Few-shot (2–4, targeted, with reasoning). <strong>One line:</strong> concrete rules and examples, never vague strength or feelings.</p></div>
+      </section>
+
       <section class="sub" id="f-d4">
         <h2>Domain 4 at a glance</h2>
         <p>Domain 4 isn't general prompt-writing tips. It's about prompts that produce reliable, structured, actionable output in production. The course puts its weight at 20% of the scored content, tied with Domain 3. Each task statement targets a different failure mode.</p>
@@ -4212,7 +4431,7 @@ claude -p "Review this diff" --allowedTools "Bash,Edit,Write" --output-format js
               <tr><td>4.3</td><td>Structured output with <code>tool_use</code> + JSON schemas</td><td>Unparseable or malformed output</td></tr>
               <tr><td>4.4</td><td>Validation, retry, feedback loops</td><td>Bad output reaching downstream systems</td></tr>
               <tr><td>4.5</td><td>Batch processing</td><td>Cost and throughput at scale</td></tr>
-              <tr><td>4.6</td><td>Multi-instance and multi-pass review</td><td>Single-pass blind spots</td></tr>
+              <tr><td>4.6</td><td><a href="#review">Multi-instance and multi-pass review</a> (section 19)</td><td>Single-pass blind spots</td></tr>
             </tbody>
           </table>
         </div>
@@ -4331,6 +4550,7 @@ If nothing matches a category, return an empty findings list. Do not invent find
           </table>
         </div>
         <div class="key"><p><strong>Examples teach judgment, not just format.</strong> Good examples let Claude generalize to new patterns rather than only matching the cases you listed. They're also the exam's answer to null or hallucinated extraction from documents with varied layouts.</p></div>
+              <div class="key"><p><strong>Show the output format too</strong> <span class="pill stop">exam guide 4.2</span> An example can also fix the <b>shape</b> of each finding: location, issue, severity, suggested fix. And examples showing which code patterns are <b>acceptable</b> (not issues) reduce false positives.</p></div>
       </section>
 
       <section class="sub" id="f-many">
@@ -4417,6 +4637,24 @@ print(extract("Paid $300 for the speakers last month. They're fine, just asking 
         </div>
       </section>
 
+      <section class="sub" id="f-iter">
+        <h2>Iterative refinement in Claude Code <span class="pill stop">exam guide 3.5</span></h2>
+        <p>Ways to improve Claude's output step by step when the first attempt isn't right:</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Technique</th><th>Use it when</th></tr></thead>
+            <tbody>
+              <tr><td><b>2–3 concrete input/output examples</b></td><td>A prose description of a transformation keeps being interpreted differently</td></tr>
+              <tr><td><b>Test-driven iteration</b></td><td>Write the tests first (normal cases, edge cases, performance), then share the failing output to guide each fix</td></tr>
+              <tr><td><b>Interview pattern</b></td><td>Requirements are fuzzy or the domain is unfamiliar: ask Claude to question you until it could write the spec, so it surfaces things you hadn't considered (cache invalidation, failure modes)</td></tr>
+              <tr><td><b>One message</b> with all the issues</td><td>The fixes <b>interact</b> (changing one affects another)</td></tr>
+              <tr><td><b>One fix at a time</b>, testing after each</td><td>The issues are <b>independent</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+              <div class="key"><p><strong>Edge-case tests with expected output</strong> <span class="pill stop">exam guide 3.5</span> When asking for a fix, give a <b>specific test case</b> with its input and expected output, for example "a migration row where <code>email</code> is null should be skipped and logged, not crash". It's clearer than describing the edge case in prose.</p></div>
+      </section>
+
       <section class="sub" id="f-bugs">
         <h2>Spot the bug</h2>
         <div class="code">
@@ -4485,6 +4723,7 @@ Security example: SQL injection."""
       <h1>JSON Schema and Structured Output</h1>
       <p class="lede">Asking Claude to "return JSON" works most of the time. At production volume, "most of the time" means broken records every day. This section covers getting output that always parses, then the harder problem: output that parses perfectly and is still wrong.</p>
       <div class="toc">
+        <button type="button" class="q-chip" data-go="j-recap">8-step summary</button>
         <button type="button" data-go="j-tool">tool_use + schema</button>
         <button type="button" data-go="j-sem">Syntax vs semantic</button>
         <button type="button" data-go="j-fab">Fabrication</button>
@@ -4492,6 +4731,7 @@ Security example: SQL injection."""
         <button type="button" data-go="j-null">Optional vs nullable</button>
         <button type="button" data-go="j-enum">unclear &amp; other</button>
         <button type="button" data-go="j-retry">Retry with feedback</button>
+        <button type="button" data-go="j-check">Self-checking fields</button>
         <button type="button" data-go="j-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="j-quiz">Section quiz</button>
       </div>
@@ -4511,6 +4751,26 @@ Security example: SQL injection."""
         </ul>
       </div>
 
+      <section class="sub" id="j-recap">
+        <h2>Very short summary: the 8 steps</h2>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Step</th><th>Key idea</th></tr></thead>
+            <tbody>
+              <tr><td><b>1. Parse every time</b></td><td><b>tool_use + schema</b> (<code>strict: true</code>), not free-text JSON. Fix the cause, not with regex</td></tr>
+              <tr><td><b>2. Valid ≠ correct</b></td><td>Schema catches <b>syntax</b> and <b>structural</b> errors; <b>semantic</b> errors need your own checks</td></tr>
+              <tr><td><b>3. Fabrication</b></td><td>An invented value that passes every check. <b>Silent</b>, spreads downstream</td></tr>
+              <tr><td><b>4. Required fields</b></td><td>Requiring data the source lacks forces invention: <b>the schema's fault</b></td></tr>
+              <tr><td><b>5. Optional vs nullable</b></td><td>Optional: key may be missing. <b>Nullable</b>: key always there, value <code>null</code> (safer default)</td></tr>
+              <tr><td><b>6. Enums</b></td><td>No value → <b>nullable</b> · ambiguous → <b><code>unclear</code></b> · clear but not listed → <b><code>other</code> + detail</b></td></tr>
+              <tr><td><b>7. Retry</b></td><td><b>Original task + previous output + specific error</b>, max 2–3, only if the source has the answer</td></tr>
+              <tr><td><b>8. Spot the bug</b></td><td>Regex patches · required missing data · bare "try again" · endless retries · forced enums</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="key"><p><strong>One line:</strong> the schema guarantees the <b>shape</b>; honest schema design (nullable, <code>unclear</code>, <code>other</code>) and your own checks protect the <b>truth</b>.</p></div>
+      </section>
+
       <section class="sub" id="j-tool">
         <h2>How tool_use with a JSON schema prevents syntax errors</h2>
         <div class="compare">
@@ -4527,7 +4787,7 @@ client = anthropic.Anthropic()
 RECORD_INVOICE = {
     "name": "record_invoice",
     "description": "Records the fields extracted from one invoice or receipt document.",
-    "strict": True,                       # guaranteed schema compliance (see note below)
+    "strict": True,                       # schema compliance (guaranteed up to the 5.5 models; see note below)
     "input_schema": {
         "type": "object",
         "properties": {
@@ -4563,7 +4823,9 @@ def extract(document_text: str) -&gt; dict:
     block = next(b for b in response.content if b.type == "tool_use")
     return block.input           # already a dict that matches the schema; no json.loads</code></pre>
         </div>
-        <div class="trap"><span class="lbl">Current API detail</span><p>The course says the API validates the tool input against your schema. That's <b>guaranteed</b> only with strict mode: <code>"strict": true</code> on the tool (which also requires <code>"additionalProperties": false</code> on every object), or the separate JSON outputs feature (<code>output_config.format</code>). Without strict, Claude follows simple schemas very reliably but it isn't enforced. Forcing the tool with <code>tool_choice</code> works on older models; the newest Opus/Sonnet 5.5 reject forced <code>tool_choice</code>, so ask for the tool in the prompt as above (section 05).</p></div>
+        <div class="trap"><span class="lbl">Current API detail</span><p>The course says the API validates the tool input against your schema. That's <b>guaranteed</b> only with strict mode: <code>"strict": true</code> on the tool (which also requires <code>"additionalProperties": false</code> on every object), or the separate JSON outputs feature (<code>output_config.format</code>). Without strict, Claude follows simple schemas very reliably but it isn't enforced. Forcing the tool with <code>tool_choice</code> works on older models; Opus/Sonnet 5.5 and 5.6 reject forced <code>tool_choice</code>, so ask for the tool in the prompt as above (section 05).</p></div>
+        <div class="key"><p><strong>New in December 2026: Structured Outputs v2</strong> On <b>Claude Opus 5.6 and Sonnet 5.6</b> (released 21 December 2026), the API <b>no longer guarantees</b> that a response matches your schema, for JSON outputs and strict tool use alike. On those models, always validate the output yourself (for example with Pydantic, below) and retry on failure. <b>For the exam</b>, keep the guide's answer: tool_use with a JSON schema is the most reliable way to get schema-shaped output and removes JSON syntax errors. The guide (July 2026) predates this change.</p></div>
+              <div class="key"><p><strong>Which tool_choice for extraction</strong> <span class="pill stop">exam guide 4.3</span> Several extraction tools and an unknown document type → <code>"any"</code>, so the model must call one of them. A step that must happen first → force it by name, for example <code>extract_metadata</code> before enrichment. Also put <b>format normalization rules</b> (dates as YYYY-MM-DD, amounts as numbers) in the prompt alongside the strict schema.</p></div>
       </section>
 
       <section class="sub" id="j-sem">
@@ -4758,6 +5020,54 @@ def extract_with_feedback(document_text: str) -&gt; dict:
         <div class="key"><p><strong>Before building a retry loop, ask:</strong> can Claude recheck this against the source, or is the source itself incomplete? Cap retries at 2–3, then surface an error.</p></div>
       </section>
 
+      <section class="sub" id="j-check">
+        <h2>Self-checking fields, and when retries can't help <span class="pill stop">exam guide 4.4</span></h2>
+        <p>Add fields that let the output check itself, so semantic errors get flagged instead of slipping through:</p>
+        <div class="code">
+          <div class="cap"><span>self-checking extraction fields</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-json">{
+  "stated_total": 1375000,
+  "calculated_total": 1250000,
+  "conflict_detected": true,
+  "detected_pattern": "total_excludes_tax"
+}</code></pre>
+        </div>
+        <ul>
+          <li><code>calculated_total</code> is what the model gets by adding up the line items; <code>stated_total</code> is what the document says. A mismatch sets <code>conflict_detected</code>, so the record goes to review instead of being silently "fixed".</li>
+          <li><code>detected_pattern</code> records which rule or pattern produced a finding, so you can see which patterns keep getting dismissed as false positives.</li>
+        </ul>
+        <div class="trap"><span class="lbl">When a retry can't help</span><p>Retry with error feedback fixes <b>format and structure</b> mistakes. If the information <b>isn't in the document</b> (no tax ID anywhere), retrying won't create it, and forcing a value invites a made-up one. Return <code>null</code> and move on.</p></div>
+              <div class="key"><p><strong>Validating with Pydantic</strong> <span class="pill stop">exam guide: technologies list</span> In Python, a <b>Pydantic</b> model is a common way to do both jobs: <code>model_json_schema()</code> gives you the tool's <code>input_schema</code>, and a validator checks the <b>meaning</b> (the semantic rules a schema can't). A failed validation gives you the exact error text to send back in the retry.</p></div>
+        <div class="code">
+          <div class="cap"><span>invoice_model.py · Pydantic v2</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-python">from pydantic import BaseModel, ValidationError, model_validator
+
+class LineItem(BaseModel):
+    description: str
+    amount: float
+
+class Invoice(BaseModel):
+    invoice_number: str | None          # nullable: the document may not have one
+    line_items: list[LineItem]
+    total: float
+
+    @model_validator(mode="after")
+    def totals_match(self):             # a semantic check the JSON schema can't do
+        s = round(sum(i.amount for i in self.line_items), 2)
+        if abs(s - self.total) > 0.01:
+            raise ValueError(f"line_items sum to {s} but total is {self.total}")
+        return self
+
+RECORD_INVOICE = {"name": "record_invoice", "description": "Record one invoice.",
+                  "input_schema": Invoice.model_json_schema()}
+
+try:
+    invoice = Invoice.model_validate(call.input)    # call = the tool_use block
+except ValidationError as e:
+    feedback = str(e)    # the specific error to send back in the retry</code></pre>
+        </div>
+      </section>
+
       <section class="sub" id="j-bugs">
         <h2>Spot the bug</h2>
         <div class="code">
@@ -4826,6 +5136,7 @@ data = json_repair.loads(text)</code></pre>
       <div class="toc">
         <button type="button" data-go="a-sync">Synchronous API</button>
         <button type="button" data-go="a-batch">Batch API</button>
+        <button type="button" data-go="a-strat">Batch strategy</button>
         <button type="button" data-go="a-sla">SLA math</button>
         <button type="button" data-go="a-choose">Cost vs latency</button>
         <button type="button" data-go="a-models">Choosing a model</button>
@@ -4936,6 +5247,16 @@ for r in client.messages.batches.results(batch.id):
         <p class="muted" style="font-size:0.92rem">Current limits: up to 100,000 requests or 256 MB per batch; results stay downloadable for 29 days. Batches support tools, vision, system prompts, prompt caching and thinking. You can send a prior conversation as context, but there's no back-and-forth while the batch runs. Streaming isn't supported.</p>
       </section>
 
+      <section class="sub" id="a-strat">
+        <h2>Running a large batch well <span class="pill stop">exam guide 4.5</span></h2>
+        <ol>
+          <li><b>Sample first:</b> refine the prompt on a small sample <b>before</b> sending thousands of requests, so fewer of them fail.</li>
+          <li><b>Submit</b> the full batch, one <code>custom_id</code> per document.</li>
+          <li><b>Resubmit only the failures</b>, matched by <code>custom_id</code>, with a fix where needed (for example, split a document that was too long). Never rerun the whole batch.</li>
+        </ol>
+        <p>Remember the limits: no latency guarantee, so never use a batch for a check that blocks a merge; and no multi-turn tool calling inside a request.</p>
+      </section>
+
       <section class="sub" id="a-sla">
         <h2>SLA planning for batch</h2>
         <p>Processing can take up to 24 hours, but downstream systems still have deadlines. A document that arrives just after a submission waits for the next one, then for processing. So:</p>
@@ -5012,6 +5333,7 @@ for r in client.messages.batches.results(batch.id):
 
       <section class="sub" id="a-cache">
         <h2>Prompt caching</h2>
+        <div class="key"><p><strong>Not on the exam</strong> <span class="pill stop">exam guide: out of scope</span> The guide lists prompt caching internals beyond knowing it exists as out of scope, so the details below are background, not exam material.</p></div>
         <p>Every call bills every input token: system prompt, documents, tool definitions, history. Prompt caching stores a stable <b>prefix</b> once; later calls with the same prefix read it from cache, much cheaper and faster.</p>
         <div class="tbl">
           <table>
@@ -5093,7 +5415,7 @@ for block in response.content:
         print(block.text)
 print("thinking tokens billed:", response.usage.output_tokens_details.thinking_tokens)</code></pre>
         </div>
-        <div class="trap"><span class="lbl">Course vs current API</span><p>The course enables thinking and sets a <b>token budget</b> ("5,000 is light, 10,000 moderate"). That's <code>thinking={"type": "enabled", "budget_tokens": 10000}</code>, minimum 1,024. It still works on older models, but current models such as Sonnet 5.5 and Opus 5.5 reject it with a 400 error. Use <code>{"type": "adaptive"}</code> and control depth with <code>effort</code>. The course also says the thinking is discarded; the API returns a <b>summarized</b> version in <code>thinking</code> blocks. The exam idea is unchanged: more thinking = more depth, more latency, more cost.</p></div>
+        <div class="trap"><span class="lbl">Course vs current API</span><p>The course enables thinking and sets a <b>token budget</b> ("5,000 is light, 10,000 moderate"). That's <code>thinking={"type": "enabled", "budget_tokens": 10000}</code>, minimum 1,024. It still works on older models, but current models such as Opus 5.5, Sonnet 5.5 and the newer 5.6 models reject it with a 400 error. Use <code>{"type": "adaptive"}</code> and control depth with <code>effort</code>. The course also says the thinking is discarded; the API returns a <b>summarized</b> version in <code>thinking</code> blocks. The exam idea is unchanged: more thinking = more depth, more latency, more cost.</p></div>
       </section>
 
       <section class="sub" id="a-bugs">
@@ -5179,6 +5501,7 @@ client.messages.create(model="claude-opus-5-5", thinking={"type": "adaptive"},
         <button type="button" data-go="x-top">Data on top</button>
         <button type="button" data-go="x-tags">XML tags</button>
         <button type="button" data-go="x-trim">Trimming tool results</button>
+        <button type="button" data-go="x-long">Long explorations</button>
         <button type="button" data-go="x-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="x-quiz">Section quiz</button>
       </div>
@@ -5279,6 +5602,7 @@ def record_decision(field: str, value):
           </table>
         </div>
         <div class="key"><p><strong>Memory is what you write down, not what you hope to remember.</strong></p></div>
+              <div class="key"><p><strong>More than one issue in a session</strong> <span class="pill stop">exam guide 5.1</span> When a customer raises several issues, keep <b>structured data for each issue</b> in its own layer (issue, order, amount, status) outside the summarized history, so details from one issue don't blur into another. When a downstream agent has a small context budget, upstream agents should return <b>structured data</b> (facts, citations, relevance scores), not long prose.</p></div>
       </section>
 
       <section class="sub" id="x-mid">
@@ -5309,6 +5633,7 @@ def record_decision(field: str, value):
           <div><span class="t">Multi-step reasoning</span><span class="d">Combining facts from different places; the middle fact is the weak link.</span></div>
           <div><span class="t">Tool-result stacks</span><span class="d">Several tool outputs piled up; the middle ones get overlooked.</span></div>
         </div>
+              <div class="key"><p><strong>Combining many inputs</strong> <span class="pill stop">exam guide 5.1</span> When a coordinator passes several subagent results to one agent, put a short <b>summary of the key findings at the start</b>, then each result under an <b>explicit section header</b> ("## Financial findings", "## Market findings"). Important facts aren't left buried in the middle, and headers make each part easy to find.</p></div>
       </section>
 
       <section class="sub" id="x-top">
@@ -5404,6 +5729,23 @@ def run_tool(block):
         <p class="muted" style="font-size:0.92rem">The same job can live in a PostToolUse hook in Claude Code or the Agent SDK (section 04), which can replace a tool's output before Claude sees it.</p>
       </section>
 
+      <section class="sub" id="x-long">
+        <h2>Long explorations and crash recovery <span class="pill stop">exam guide 5.4</span></h2>
+        <ul>
+          <li><b>Context degradation:</b> in a long session the agent starts giving generic answers ("typical patterns") instead of the specific classes it found earlier. Fix it with a <b>scratchpad file</b> of key findings the agent re-reads, <b>subagents</b> for verbose exploration, and <code>/compact</code> in Claude Code.</li>
+          <li><b>Manifest-based crash recovery:</b> each agent writes its progress to a <b>manifest</b> file (what's done, what's pending, where the results are). After a crash, the coordinator loads the manifest and re-runs <b>only the unfinished parts</b>.</li>
+        </ul>
+        <div class="code">
+          <div class="cap"><span>progress manifest</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-json">{
+  "task": "map the legacy payment flow",
+  "done":    [{"part": "api layer",  "notes": "scratch/api.md"}],
+  "pending": [{"part": "retry queue"}, {"part": "ledger writes"}]
+}</code></pre>
+        </div>
+              <div class="key"><p><strong>Work in phases</strong> <span class="pill stop">exam guide 5.4</span> Spawn subagents for <b>specific questions</b> ("find all test files", "trace the refund flow's dependencies") while the main agent coordinates. At the end of each phase, <b>summarize its findings</b> and inject that summary into the next phase's subagents, instead of passing the raw exploration on.</p></div>
+      </section>
+
       <section class="sub" id="x-bugs">
         <h2>Spot the bug</h2>
         <div class="code">
@@ -5476,6 +5818,7 @@ return {"type": "tool_result", "tool_use_id": block.id, "content": json.dumps(ro
         <button type="button" data-go="t2-cx">Not complexity</button>
         <button type="button" data-go="t2-simple">Frustrated, simple issue</button>
         <button type="button" data-go="t2-build">Building it</button>
+        <button type="button" data-go="t2-review">Human review &amp; calibration</button>
         <button type="button" data-go="t2-bugs">Spot the bug</button>
         <button type="button" class="q-chip" data-go="t2-quiz">Section quiz</button>
       </div>
@@ -5663,6 +6006,16 @@ Action: escalate_to_human(trigger="policy_gap").
 &lt;/policy&gt;"""</code></pre>
         </div>
         <div class="key"><p><strong>Hand off well:</strong> include a short summary and the case facts so the human doesn't have to make the customer repeat everything.</p></div>
+              <div class="key"><p><strong>The handoff summary</strong> <span class="pill stop">exam guide 1.4</span> The human who picks up an escalation <b>can't see the transcript</b>, so the handoff must stand on its own: <b>customer ID</b>, <b>root cause</b>, the <b>refund amount</b> or other figures, what was already tried, and the <b>recommended action</b>.</p></div>
+      </section>
+
+      <section class="sub" id="t2-review">
+        <h2>Human review and confidence calibration <span class="pill stop">exam guide 5.5</span></h2>
+        <ul>
+          <li>A high <b>overall</b> accuracy (say 97%) can hide poor accuracy on one <b>document type</b> or one <b>field</b>. Measure accuracy <b>by type and by field</b> before reducing human review.</li>
+          <li><b>Stratified random sampling:</b> keep sampling some <b>high-confidence</b> items from each document type, so new kinds of error are still caught.</li>
+          <li><b>Field-level confidence</b> only becomes useful once it's <b>calibrated on a labeled validation set</b>. Then route low-confidence fields to human review. A model's raw, self-reported confidence isn't reliable on its own.</li>
+        </ul>
       </section>
 
       <section class="sub" id="t2-bugs">
@@ -5947,6 +6300,7 @@ def run_tool_reporting_early(block) -&gt; dict:
           <div class="bad"><h4>Wrong</h4><p><code>{"status": "success", "orders": []}</code> after the database refused the connection.</p></div>
           <div class="good"><h4>Right</h4><p><code>{"status": "error", "outcome": "access_failure", "retryable": true, "orders": null}</code></p></div>
         </div>
+              <div class="key"><p><strong>Coverage annotations</strong> <span class="pill stop">exam guide 5.3</span> When some sources failed, the final report should say so: which parts are well supported and which have gaps because a source was unavailable. Don't silently leave them out, and don't stop the whole workflow over one failed source.</p></div>
       </section>
 
       <section class="sub" id="ec-bugs">
@@ -6010,6 +6364,316 @@ return {"status": "success", "matches": rows}</code></pre>
 
       <div class="pager">
         <a href="#escalate"><span class="k">Previous section</span><span class="v">← 17 · Escalation Triggers</span></a>
+        <a class="next" href="#review"><span class="k">Next section</span><span class="v">19 · Multi-Instance Review →</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================================================================== 19 REVIEW -->
+<div id="v-review" class="view" hidden>
+  <header class="vhead">
+    <div class="wrap">
+      <a class="crumb" href="#home">← All sections</a>
+      <span class="eyebrow">Section 19 · Domain 4 · Task statement 4.6</span>
+      <h1>Multi-Instance and Multi-Pass Review</h1>
+      <p class="lede">A model that reviews its own work in the same session tends to agree with itself, and one pass over a large change spreads its attention thin. This section covers the architecture that fixes both: a separate reviewer, a per-file pass plus an integration pass, and confidence that decides where a human looks.</p>
+      <div class="toc">
+        <button type="button" data-go="mr-self">Why self-review fails</button>
+        <button type="button" data-go="mr-indep">Independent instance</button>
+        <button type="button" data-go="mr-pass">Multi-pass review</button>
+        <button type="button" data-go="mr-conf">Confidence routing</button>
+        <button type="button" data-go="mr-pipe">The full pipeline</button>
+        <button type="button" data-go="mr-traps">Exam traps</button>
+        <button type="button" data-go="mr-bugs">Spot the bug</button>
+        <button type="button" class="q-chip" data-go="mr-quiz">Section quiz</button>
+      </div>
+    </div>
+  </header>
+  <div class="body">
+    <div class="wrap">
+      <div class="summary">
+        <span class="eyebrow">60-second summary</span>
+        <ul>
+          <li>The session that <b>generated</b> the output keeps its <b>reasoning in context</b>, so asking it to review its own work finds less: it already believes its choices were right.</li>
+          <li>Fix: an <b>independent review instance</b> (a separate call, <code>claude -p</code> run or subagent) that gets the <b>artifact and the criteria</b>, not the generator's reasoning.</li>
+          <li>Large changes: <b>per-file local passes</b> (consistent depth, can run in parallel) <b>plus one cross-file integration pass</b> (interfaces, data flow, contracts).</li>
+          <li>Have each finding carry a <b>confidence</b> level and route by it: confident findings go out automatically, low-confidence or critical ones go to a <b>human</b>.</li>
+          <li>This is an <b>architecture</b> fix. "Be thorough", extended thinking in the same session, or a bigger context window don't solve it.</li>
+        </ul>
+      </div>
+
+      <section class="sub" id="mr-self">
+        <h2>Why self-review fails</h2>
+        <p>When Claude writes code and you then ask, in the same conversation, "review what you just wrote", the reviewer has every reason it gave itself still in front of it. It reads the code through those reasons and is less likely to question a decision it already argued for. It's the same reason people are bad at proofreading their own essays.</p>
+        <div class="compare">
+          <div class="bad"><h4>Same-session self-review <span class="pill no">biased</span></h4><p>Generator writes 400 lines, then: "Now review your changes for bugs." It finds nothing; a human later finds three bugs.</p></div>
+          <div class="good"><h4>Independent instance <span class="pill go">fresh eyes</span></h4><p>A new call sees only the diff and the review criteria. It has no stake in the original choices, so it questions them.</p></div>
+        </div>
+        <div class="key"><p><strong>Exam rule:</strong> when the question is "Claude reviews output it generated", the right answer is a <b>second, independent instance</b>, not a stronger self-review prompt and not extended thinking in the same session.</p></div>
+      </section>
+
+      <section class="sub" id="mr-indep">
+        <h2>The independent review instance</h2>
+        <div class="tbl">
+          <table>
+            <thead><tr><th></th><th>Self-review (same session)</th><th>Independent instance</th></tr></thead>
+            <tbody>
+              <tr><td>Context</td><td>Whole generation history, including its reasoning</td><td>Only the artifact, requirements and review criteria</td></tr>
+              <tr><td>Bias</td><td>Confirms its own decisions</td><td>No stake in the original choices</td></tr>
+              <tr><td>How to build it</td><td>Append "now review" to the conversation</td><td>New API call · separate <code>claude -p</code> run · subagent with a fresh context</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>What to give the reviewer</h3>
+        <ol class="steps">
+          <li><div><b>The artifact:</b> the diff or document to review.</div></li>
+          <li><div><b>The requirements:</b> what the change was supposed to do.</div></li>
+          <li><div><b>Explicit review criteria</b> (section 13): what to flag, what to skip.</div></li>
+          <li><div><b>An output schema</b> (section 14): findings in a fixed shape your pipeline can post.</div></li>
+        </ol>
+        <p>Not the generator's transcript or its explanation of why the code is right: that brings the bias back.</p>
+        <h3>In CI (section 12)</h3>
+        <div class="code">
+          <div class="cap"><span>separate invocations, separate sessions</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-bash"># Step 1: generate (its own session)
+claude -p &quot;Write unit tests for the refund module&quot; --allowedTools &quot;Read,Write&quot; --max-turns 15
+
+# Step 2: review in a NEW session: no --resume, no --continue
+git diff | claude -p &quot;Review this diff against the criteria in CLAUDE.md. Report findings only.&quot; \
+  --output-format json --json-schema &quot;$(cat review-schema.json)&quot; &gt; review.json</code></pre>
+        </div>
+        <p class="muted" style="font-size:0.92rem">With the Agent SDK, a reviewer <b>subagent</b> (section 3) is also a natural independent instance: it starts with a fresh context and only the task you pass it.</p>
+      </section>
+
+      <section class="sub" id="mr-pass">
+        <h2>Multi-pass review: per file, then across files</h2>
+        <p>The exam guide's example: a pull request changes <b>14 files</b>. A single review pass gives detailed comments on some files, misses obvious bugs in others, and contradicts itself. That's <b>attention dilution</b>: too much to examine at once, so depth becomes uneven. Fitting it all into a bigger context window doesn't fix it.</p>
+        <ol class="steps">
+          <li><div><b>Pass 1, per-file local analysis.</b> Each file is reviewed on its own, with the same criteria and depth. Files can be reviewed in parallel, each in a fresh instance.</div></li>
+          <li><div><b>Pass 2, cross-file integration.</b> One more pass looks at how the changes fit together, using per-file summaries and the changed interfaces rather than every full file.</div></li>
+        </ol>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Pass</th><th>Catches</th><th>Misses</th></tr></thead>
+            <tbody>
+              <tr><td>Per-file</td><td>Logic errors, bad error handling, security issues inside one file</td><td>Anything that needs two files to see</td></tr>
+              <tr><td>Integration</td><td>Mismatched interfaces, wrong data flow, broken contracts, duplicated logic across files</td><td>Fine detail inside each file (pass 1 covers it)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="compare">
+          <div class="warnb"><h4>Multi-pass <span class="pill stop">decompose</span></h4><p>Splits one big review into narrower reviews. Fixes <b>coverage</b>: uneven depth on large changes.</p></div>
+          <div class="warnb"><h4>Multi-instance ensemble <span class="pill stop">repeat</span></h4><p>Runs N independent reviews of the same input and aggregates. Reduces <b>variance</b>, but a majority vote can drop a real bug that only one run spotted.</p></div>
+        </div>
+        <p class="muted" style="font-size:0.92rem">For a small, single-file change, the extra structure isn't worth it: one independent review is enough.</p>
+      </section>
+
+      <section class="sub" id="mr-conf">
+        <h2>Confidence and routing</h2>
+        <p>Reviewer time is limited. Ask the reviewer to report a <b>confidence</b> level with each finding, then use it to decide where human attention goes, not to silently drop findings.</p>
+        <div class="code">
+          <div class="cap"><span>finding schema with confidence</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;summary&quot;: { &quot;type&quot;: &quot;string&quot; },
+    &quot;findings&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;path&quot;:       { &quot;type&quot;: &quot;string&quot; },
+          &quot;line&quot;:       { &quot;type&quot;: [&quot;integer&quot;, &quot;null&quot;] },
+          &quot;severity&quot;:   { &quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;critical&quot;, &quot;high&quot;, &quot;medium&quot;, &quot;low&quot;] },
+          &quot;issue&quot;:      { &quot;type&quot;: &quot;string&quot; },
+          &quot;confidence&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;high&quot;, &quot;medium&quot;, &quot;low&quot;] }
+        },
+        &quot;required&quot;: [&quot;path&quot;, &quot;line&quot;, &quot;severity&quot;, &quot;issue&quot;, &quot;confidence&quot;]
+      }
+    }
+  },
+  &quot;required&quot;: [&quot;summary&quot;, &quot;findings&quot;]
+}</code></pre>
+        </div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Finding</th><th>Route</th></tr></thead>
+            <tbody>
+              <tr><td>High confidence, not critical</td><td>Post as a PR comment automatically</td></tr>
+              <tr><td>Low or medium confidence</td><td>Human review queue</td></tr>
+              <tr><td>Critical severity (any confidence)</td><td>Human review first</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="trap"><span class="lbl">Calibrate before you trust it</span><p>Check on labelled examples that "high confidence" findings really are right more often. And don't confuse this with section 17: self-rated confidence is <b>not</b> an escalation trigger for customer conversations. Here it only sorts review work, and every finding is still kept.</p></div>
+      </section>
+
+      <section class="sub" id="mr-pipe">
+        <h2>The full pipeline</h2>
+        <figure>
+          <svg viewBox="0 0 760 380" role="img" aria-label="A generator session writes a 14-file PR. Separate reviewer instances check each file in parallel, then an integration pass checks how the files fit together. Findings carry a confidence level: high-confidence findings are posted automatically, low-confidence or critical ones go to a human.">
+            <defs><marker id="ah19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow"/></marker></defs>
+            <rect x="20" y="40" width="150" height="56" rx="12" class="node"/>
+            <text x="95" y="65" text-anchor="middle" font-weight="700">Generator</text>
+            <text x="95" y="83" text-anchor="middle" class="small">writes the code</text>
+            <path d="M95 96 V166" class="edge" marker-end="url(#ah19)"/>
+            <rect x="20" y="170" width="150" height="56" rx="12" class="node"/>
+            <text x="95" y="195" text-anchor="middle" font-weight="700">PR diff</text>
+            <text x="95" y="213" text-anchor="middle" class="small">14 files</text>
+            <text x="295" y="34" text-anchor="middle" font-weight="700">Pass 1 · per file</text>
+            <rect x="220" y="50" width="150" height="40" rx="10" class="node"/>
+            <text x="295" y="75" text-anchor="middle" class="mono" font-size="13">auth.py</text>
+            <rect x="220" y="104" width="150" height="40" rx="10" class="node"/>
+            <text x="295" y="129" text-anchor="middle" class="mono" font-size="13">orders.py</text>
+            <rect x="220" y="158" width="150" height="40" rx="10" class="node"/>
+            <text x="295" y="183" text-anchor="middle" class="mono" font-size="13">stock.py</text>
+            <rect x="220" y="212" width="150" height="40" rx="10" class="node"/>
+            <text x="295" y="237" text-anchor="middle" font-size="13">… 11 more</text>
+            <text x="295" y="272" text-anchor="middle" class="small">fresh instance each, in parallel</text>
+            <path d="M172 198 L218 70" class="edge" marker-end="url(#ah19)"/>
+            <path d="M172 198 L218 124" class="edge" marker-end="url(#ah19)"/>
+            <path d="M172 198 L218 178" class="edge" marker-end="url(#ah19)"/>
+            <path d="M172 198 L218 232" class="edge" marker-end="url(#ah19)"/>
+            <rect x="420" y="110" width="170" height="80" rx="14" class="node-strong"/>
+            <text x="505" y="143" text-anchor="middle" class="on-strong" font-size="15">Pass 2 · integration</text>
+            <text x="505" y="164" text-anchor="middle" class="on-strong" font-size="12" font-weight="400">interfaces · data flow</text>
+            <path d="M372 70 L418 140" class="edge" marker-end="url(#ah19)"/>
+            <path d="M372 124 L418 146" class="edge" marker-end="url(#ah19)"/>
+            <path d="M372 178 L418 154" class="edge" marker-end="url(#ah19)"/>
+            <path d="M372 232 L418 160" class="edge" marker-end="url(#ah19)"/>
+            <rect x="615" y="118" width="130" height="64" rx="12" class="node"/>
+            <text x="680" y="145" text-anchor="middle" font-weight="700">Findings</text>
+            <text x="680" y="164" text-anchor="middle" class="small">+ confidence</text>
+            <path d="M590 150 H612" class="edge" marker-end="url(#ah19)"/>
+            <rect x="420" y="296" width="155" height="56" rx="12" class="exit"/>
+            <text x="497" y="321" text-anchor="middle" class="good-t">Auto-post</text>
+            <text x="497" y="339" text-anchor="middle" class="small">high confidence</text>
+            <rect x="590" y="296" width="155" height="56" rx="12" class="node"/>
+            <text x="667" y="321" text-anchor="middle" font-weight="700">Human review</text>
+            <text x="667" y="339" text-anchor="middle" class="small">low confidence or critical</text>
+            <path d="M660 184 L515 292" class="edge" marker-end="url(#ah19)"/>
+            <path d="M680 184 V292" class="edge" marker-end="url(#ah19)"/>
+            <path d="M172 60 L218 60" class="edge-bad"/>
+            <circle cx="195" cy="60" r="8" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/>
+            <path d="M190 55 L200 65 M200 55 L190 65" stroke="var(--bad)" stroke-width="2"/>
+            <text x="20" y="330" class="bad-t" font-size="13">No shared reasoning:</text>
+            <text x="20" y="348" class="small">reviewers get only the diff</text>
+            <text x="20" y="364" class="small">and the review criteria</text>
+          </svg>
+          <figcaption>Independent instances, two passes, and confidence-based routing. The example is the exam guide's 14-file PR.</figcaption>
+        </figure>
+        <div class="code">
+          <div class="cap"><span>review_pr.py (sketch)</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-python">import asyncio, json
+from anthropic import AsyncAnthropic
+
+client = AsyncAnthropic()
+MODEL = &quot;claude-sonnet-5-5&quot;
+CRITERIA = open(&quot;review-criteria.md&quot;).read()        # explicit criteria (section 13)
+SCHEMA = json.load(open(&quot;findings-schema.json&quot;))     # the schema above (section 14)
+
+async def ask_json(user: str) -&gt; dict:
+    &quot;&quot;&quot;A fresh instance every call: no generator history, only criteria + the input.&quot;&quot;&quot;
+    resp = await client.messages.create(
+        model=MODEL,
+        max_tokens=4000,
+        system=CRITERIA,
+        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user}],
+        output_config={&quot;format&quot;: {&quot;type&quot;: &quot;json_schema&quot;, &quot;schema&quot;: SCHEMA}},
+    )
+    return json.loads(next(b.text for b in resp.content if b.type == &quot;text&quot;))
+
+async def review_pr(diffs: dict[str, str], interfaces: str):
+    # Pass 1: per-file, in parallel
+    local = await asyncio.gather(*[
+        ask_json(f&quot;Review only this file.\nFile: {path}\n\n{diff}&quot;) for path, diff in diffs.items()
+    ])
+    # Pass 2: integration, from summaries + changed interfaces
+    summaries = &quot;\n&quot;.join(f&quot;{p}: {r[&#x27;summary&#x27;]}&quot; for p, r in zip(diffs, local))
+    cross = await ask_json(
+        &quot;Check how these changes fit together: interfaces, data flow, contracts.\n&quot;
+        f&quot;Per-file summaries:\n{summaries}\n\nChanged interfaces:\n{interfaces}&quot;
+    )
+    findings = [f for r in local for f in r[&quot;findings&quot;]] + cross[&quot;findings&quot;]
+
+    # Route by confidence and severity: nothing is dropped
+    auto = [f for f in findings if f[&quot;confidence&quot;] == &quot;high&quot; and f[&quot;severity&quot;] != &quot;critical&quot;]
+    human = [f for f in findings if f not in auto]
+    return auto, human</code></pre>
+        </div>
+      </section>
+
+      <section class="sub" id="mr-traps">
+        <h2>Exam traps</h2>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Wrong answer</th><th>Why it's wrong</th><th>Right answer</th></tr></thead>
+            <tbody>
+              <tr><td>"Ask the same session to double-check its work"</td><td>It still holds its own reasoning</td><td>A separate, independent instance</td></tr>
+              <tr><td>"Turn on extended thinking for the self-review"</td><td>More thinking, same bias</td><td>A separate, independent instance</td></tr>
+              <tr><td>"Add 'be thorough' to the review prompt"</td><td>Wording can't fix an architecture problem</td><td>Change the structure: instances and passes</td></tr>
+              <tr><td>"Use a model with a bigger context window for all 14 files"</td><td>Size doesn't stop attention dilution</td><td>Per-file passes + an integration pass</td></tr>
+              <tr><td>"Run 3 full reviews and keep what the majority found"</td><td>A real bug only one run spots gets voted out</td><td>Per-file passes + an integration pass</td></tr>
+              <tr><td>"Only report findings Claude is confident about"</td><td>Silently drops real issues</td><td>Keep all; route low confidence to humans</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sub" id="mr-bugs">
+        <h2>Spot the bug</h2>
+        <p>Each snippet has one design flaw from this section. Decide what's wrong before you open the answer.</p>
+        <div class="code">
+          <div class="cap"><span>Bug 1</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-python">messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Now review the code you just wrote for bugs.&quot;})
+review = client.messages.create(model=MODEL, max_tokens=4000, messages=messages)</code></pre>
+        </div>
+        <details class="bug"><summary>Answer to bug 1</summary><div class="body"><p>Same-session self-review: the reviewer sees the whole generation history and its reasoning. Send the diff and criteria to a fresh call instead.</p></div></details>
+
+        <div class="code">
+          <div class="cap"><span>Bug 2</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-python">all_files = &quot;\n\n&quot;.join(read(f) for f in changed_files)     # 14 files
+review = ask_json(f&quot;Review this pull request for bugs:\n{all_files}&quot;)</code></pre>
+        </div>
+        <details class="bug"><summary>Answer to bug 2</summary><div class="body"><p>One pass over 14 files dilutes attention: uneven depth and contradictions. Review each file separately, then add a cross-file integration pass.</p></div></details>
+
+        <div class="code">
+          <div class="cap"><span>Bug 3</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-python">findings = []
+for f in changed_files:
+    findings += review_file(f)[&#x27;findings&#x27;]                     # per-file only
+post_comments(findings)</code></pre>
+        </div>
+        <details class="bug"><summary>Answer to bug 3</summary><div class="body"><p>No integration pass. Mismatched interfaces and data-flow bugs between files are invisible to per-file reviews. Add a second pass over the per-file summaries and changed interfaces.</p></div></details>
+
+        <div class="code">
+          <div class="cap"><span>Bug 4</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-python">reviewer_prompt = f&quot;{generator_transcript}\n\nReview the final code above.&quot;
+review = ask_json(reviewer_prompt)</code></pre>
+        </div>
+        <details class="bug"><summary>Answer to bug 4</summary><div class="body"><p>It's a separate call, but it isn't independent: passing the generator's transcript brings its reasoning, and its bias, back. Give the reviewer the artifact, requirements and criteria only.</p></div></details>
+
+        <div class="code">
+          <div class="cap"><span>Bug 5</span><button type="button" class="copy">Copy</button></div>
+<pre><code class="language-python">findings = [f for f in findings if f[&quot;confidence&quot;] == &quot;high&quot;]   # drop the rest
+post_comments(findings)</code></pre>
+        </div>
+        <details class="bug"><summary>Answer to bug 5</summary><div class="body"><p>Low-confidence findings are thrown away, and some of them are real. Keep every finding and route low-confidence or critical ones to a human reviewer.</p></div></details>
+
+      </section>
+
+      <section class="sub" id="mr-quiz">
+        <h2>Section 19 quiz</h2>
+        <div class="quiz" data-quiz="review">
+          <div class="qhead"><span class="score">0 correct</span><div class="qctl"><button type="button" class="btn reset">Start over</button></div></div>
+          <div class="qsum" hidden></div>
+          <div class="qlist quiz"></div>
+        </div>
+      </section>
+
+      <div class="pager">
+        <a href="#errctx"><span class="k">Previous section</span><span class="v">← 18 · Error Context</span></a>
         <a class="next" href="#quiz"><span class="k">Ready?</span><span class="v">Take all quizzes →</span></a>
       </div>
     </div>
@@ -6747,8 +7411,10 @@ claude mcp add --scope user playwright -- npx -y @playwright/mcp@latest</code></
             <tbody>
               <tr><td><code>./CLAUDE.md</code> <span class="pill stop">exam</span></td><td><span class="pill go">team</span> committed</td><td>Every session, in full</td></tr>
               <tr><td><code>frontend/CLAUDE.md</code></td><td><span class="pill go">team</span> committed</td><td>When Claude reads or edits files in that folder</td></tr>
+              <tr><td><code>../CLAUDE.md</code> (a parent folder, e.g. a monorepo root)</td><td><span class="pill go">team</span> committed</td><td>At launch, in full, when you start Claude in a folder below it</td></tr>
               <tr><td><code>CLAUDE.local.md</code></td><td><span class="pill warn">only you</span> git-ignored</td><td>Every session, in that project</td></tr>
               <tr><td><code>~/.claude/CLAUDE.md</code> <span class="pill stop">exam</span></td><td><span class="pill warn">only you</span></td><td>Every session, in every project</td></tr>
+              <tr><td><code>~/.claude/rules/*.md</code></td><td><span class="pill warn">only you</span></td><td>Like project rules (at launch, or on a matching file if it has <code>paths:</code>), in every project; loads before project rules</td></tr>
               <tr><td><code>.claude/rules/*.md</code> with <code>paths:</code> <span class="pill stop">exam</span></td><td><span class="pill go">team</span> committed</td><td>Only when a matching file is touched</td></tr>
               <tr><td><code>.claude/rules/*.md</code> without <code>paths:</code></td><td><span class="pill go">team</span> committed</td><td>At launch, every session, like CLAUDE.md</td></tr>
               <tr><td><code>.claude/skills/*/SKILL.md</code> <span class="pill stop">exam</span></td><td><span class="pill go">team</span> committed</td><td><b>Name + description</b> at start; <b>full file</b> when relevant, then it stays</td></tr>
@@ -6761,6 +7427,8 @@ claude mcp add --scope user playwright -- npx -y @playwright/mcp@latest</code></
               <tr><td><code>.claude/settings.local.json</code></td><td><span class="pill warn">only you</span> git-ignored</td><td>At start</td></tr>
               <tr><td><code>~/.claude/settings.json</code></td><td><span class="pill warn">only you</span></td><td>At start, in every project</td></tr>
               <tr><td><code>managed-settings.json</code></td><td><span class="pill no">whole org</span> set by IT</td><td>At start; users can't override what it enforces</td></tr>
+              <tr><td>Managed <code>CLAUDE.md</code></td><td><span class="pill no">whole org</span> set by IT</td><td>Every session, first; users can't exclude it</td></tr>
+              <tr><td><code>managed-mcp.json</code></td><td><span class="pill no">whole org</span> set by IT</td><td>At start; only its MCP servers are allowed</td></tr>
             </tbody>
           </table>
         </div>
@@ -6776,17 +7444,17 @@ claude mcp add --scope user playwright -- npx -y @playwright/mcp@latest</code></
             <tbody>
               <tr><td><b>settings.json</b> <span class="pill stop">exam</span></td><td><span class="pill warn">override</span> per setting</td><td>managed → command-line flags → <code>.claude/settings.local.json</code> → <code>.claude/settings.json</code> → <code>~/.claude/settings.json</code></td><td>Project says <code>"model": "opus"</code>, user says <code>"sonnet"</code> → <b>opus</b> in that project</td></tr>
               <tr><td>Permission rules (inside settings)</td><td><span class="pill go">combine</span></td><td>Rules from every level are combined; <b>deny beats allow</b></td><td>User allows <code>Bash(rm *)</code>, project denies it → <b>denied</b></td></tr>
-              <tr><td><b>CLAUDE.md</b> <span class="pill stop">exam</span></td><td><span class="pill go">combine</span> (nothing overrides)</td><td>All load together, broader first: managed → <code>~/.claude/CLAUDE.md</code> → <code>./CLAUDE.md</code> → <code>CLAUDE.local.md</code> → folder <code>CLAUDE.md</code></td><td>Root says 2 spaces, <code>frontend/</code> says 4 → <b>both are in context</b>; a real contradiction may be resolved unpredictably</td></tr>
+              <tr><td><b>CLAUDE.md</b> <span class="pill stop">exam</span></td><td><span class="pill go">combine</span> (nothing overrides)</td><td>All load together, broader first: managed → <code>~/.claude/CLAUDE.md</code> + <code>~/.claude/rules/</code> → parent-folder <code>CLAUDE.md</code> files (from the top down) → <code>./CLAUDE.md</code> + <code>.claude/rules/</code> → <code>CLAUDE.local.md</code> (added right after <code>CLAUDE.md</code> in each folder) → subfolder <code>CLAUDE.md</code> (on demand). Read last = usually followed</td><td>Root says 2 spaces, <code>frontend/</code> says 4 → <b>both are in context</b>; a real contradiction may be resolved unpredictably</td></tr>
               <tr><td><b>Rules</b> (<code>.claude/rules/</code>)</td><td><span class="pill go">combine</span></td><td>Every rule whose <code>paths:</code> match loads, alongside CLAUDE.md; user rules load before project rules, so project rules take priority</td><td>A file matches both <code>testing.md</code> and <code>api.md</code> → <b>both load</b></td></tr>
               <tr><td><b>MCP server, same name</b> <span class="pill stop">exam</span></td><td><span class="pill warn">override</span> (not merged)</td><td><b>local</b> → <b>project</b> (<code>.mcp.json</code>) → <b>user</b> → plugins → claude.ai connectors. The whole entry wins; fields aren't merged</td><td>"github" in <code>.mcp.json</code> and in your user config → the <b>project</b> one is used</td></tr>
               <tr><td>MCP servers, different names</td><td><span class="pill go">combine</span></td><td>All scopes are active at once</td><td>Project "github" + user "notes" → <b>both available</b></td></tr>
-              <tr><td><b>Skill, same name</b> <span class="pill stop">exam</span></td><td><span class="pill warn">override</span></td><td><b>enterprise</b> → <b>personal</b> (<code>~/.claude/skills</code>) → <b>project</b> → <b>plugin</b> (course order)</td><td>Your personal "review" and the project's "review" → <b>personal</b> wins</td></tr>
-              <tr><td>Subagent, same name</td><td><span class="pill warn">override</span></td><td><b>project</b> (<code>.claude/agents</code>) → <b>user</b> (<code>~/.claude/agents</code>)</td><td>Both define "code-reviewer" → the <b>project</b> one is used</td></tr>
+              <tr><td><b>Skill, same name</b> <span class="pill stop">exam</span></td><td><span class="pill warn">override</span></td><td><b>enterprise</b> → <b>personal</b> (<code>~/.claude/skills</code>) → <b>project</b>. Plugin skills are namespaced as <code>plugin-name:skill-name</code>, so they never clash with the others</td><td>Your personal "review" and the project's "review" → <b>personal</b> wins</td></tr>
+              <tr><td>Subagent, same name</td><td><span class="pill warn">override</span></td><td><b>managed</b> → <code>--agents</code> CLI flag → <b>project</b> (<code>.claude/agents</code>) → <b>user</b> (<code>~/.claude/agents</code>) → <b>plugin</b></td><td>Both define "code-reviewer" → the <b>project</b> one is used</td></tr>
               <tr><td><b>Hooks</b></td><td><span class="pill go">combine</span></td><td>Every matching hook from every level runs (in parallel); for PreToolUse, <b>deny → ask → allow</b></td><td>One hook allows, another denies → <b>denied</b></td></tr>
             </tbody>
           </table>
         </div>
-        <div class="trap"><span class="lbl">Watch the direction</span><p>MCP servers and subagents favour the <b>project</b> over the user. Skills favour <b>personal</b> over project (course order). Settings favour the <b>more specific</b> file, with managed settings above everything. When in doubt on the exam: <b>managed/enterprise is always on top</b>, and <b>deny always wins</b>.</p></div>
+        <div class="trap"><span class="lbl">Watch the direction</span><p>MCP servers and subagents favour the <b>project</b> over the user. Skills favour <b>personal</b> over project, and plugin skills never clash because of their <code>plugin-name:</code> prefix. Settings favour the <b>more specific</b> file, with managed settings above everything. When in doubt on the exam: <b>managed/enterprise is always on top</b>, and <b>deny always wins</b>.</p></div>
         <div class="key"><p><strong>Two ways to force one source:</strong> <code>--strict-mcp-config --mcp-config ./mcp.json</code> uses only the MCP servers in that file, and an organization can take exclusive control of MCP servers with a managed MCP file.</p></div>
         <p class="muted" style="font-size:0.92rem">Exact precedence details can change between Claude Code versions; the course's orders above are what the exam follows. Check the Claude Code settings, memory, skills and MCP docs for current behaviour.</p>
       </section>
@@ -6829,6 +7497,8 @@ claude mcp add --scope user playwright -- npx -y @playwright/mcp@latest</code></
 ├── .claude.json                   # YOUR MCP servers (user + local scope), app state
 └── .claude/
     ├── CLAUDE.md                  # your preferences, every project
+    ├── rules/                     # your rules, every project (load before project rules)
+    │   └── style.md
     ├── settings.json              # your settings, every project
     ├── skills/my-skill/SKILL.md   # your skills, every project
     ├── agents/my-agent.md         # your subagents, every project
@@ -6840,14 +7510,25 @@ claude mcp add --scope user playwright -- npx -y @playwright/mcp@latest</code></
         <h2>Managed files (set by your organization)</h2>
         <div class="tbl">
           <table>
-            <thead><tr><th>OS</th><th>Location of managed-settings.json</th></tr></thead>
+            <thead><tr><th>OS</th><th>Managed folder (all three files go here)</th></tr></thead>
             <tbody>
-              <tr><td>macOS</td><td><code>/Library/Application Support/ClaudeCode/managed-settings.json</code></td></tr>
-              <tr><td>Linux / WSL</td><td><code>/etc/claude-code/managed-settings.json</code></td></tr>
-              <tr><td>Windows</td><td><code>C:\Program Files\ClaudeCode\managed-settings.json</code></td></tr>
+              <tr><td>macOS</td><td><code>/Library/Application Support/ClaudeCode/</code></td></tr>
+              <tr><td>Linux / WSL</td><td><code>/etc/claude-code/</code></td></tr>
+              <tr><td>Windows</td><td><code>C:\Program Files\ClaudeCode\</code></td></tr>
             </tbody>
           </table>
         </div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>File in that folder</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>managed-settings.json</code></td><td>Org settings at the top of the settings order (for example <code>availableModels</code>, enforced hooks, permission rules)</td></tr>
+              <tr><td><code>CLAUDE.md</code></td><td>Org instructions. Loads first in every session, and users can't exclude it. Still guidance, not enforcement</td></tr>
+              <tr><td><code>managed-mcp.json</code></td><td>Takes exclusive control of MCP: only its servers can be used. Users can't add others, including plugin servers and <code>--mcp-config</code>, and claude.ai connectors are switched off unless the org allows them</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size:0.92rem">The old Windows path <code>C:\ProgramData\ClaudeCode\</code> is no longer read by current Claude Code.</p>
         <p>Org-wide policy sits at the top of the settings hierarchy, for example <code>availableModels</code> restrictions and enforced hooks. Settings can also be delivered from the server instead of as a file.</p>
         <div class="code">
           <div class="cap"><span>settings precedence, highest first</span><button type="button" class="copy">Copy</button></div>
@@ -6977,7 +7658,7 @@ You review code for vulnerabilities. Be concise.</code></pre>
 (function () {
   try { if (window.Prism) Prism.highlightAll(); } catch (e) {}
 
-  var SECTION_NAMES = { loop: "01 · Agentic loop", hub: "02 · Hub and spoke", task: "03 · Task tool", hooks: "04 · Hooks", tools: "05 · Tool descriptions", errors: "06 · Error handling", mcp: "07 · MCP config", scope: "08 · Tool scoping", claudemd: "09 · CLAUDE.md", skills: "10 · Skills", rules: "11 · Rules & fork", cli: "12 · CLI & CI/CD", fewshot: "13 · Criteria & few-shot", schema: "14 · JSON schema", api: "15 · Sync vs batch", context: "16 · Context window", escalate: "17 · Escalation", errctx: "18 · Error context" };
+  var SECTION_NAMES = { loop: "01 · Agentic loop", hub: "02 · Hub and spoke", task: "03 · Task tool", hooks: "04 · Hooks", tools: "05 · Tool descriptions", errors: "06 · Error handling", mcp: "07 · MCP config", scope: "08 · Tool scoping", claudemd: "09 · CLAUDE.md", skills: "10 · Skills", rules: "11 · Rules & fork", cli: "12 · CLI & CI/CD", fewshot: "13 · Criteria & few-shot", schema: "14 · JSON schema", api: "15 · Sync vs batch", context: "16 · Context window", escalate: "17 · Escalation", errctx: "18 · Error context", review: "19 · Multi-instance review" };
 
   /* build section filter buttons for the combined quiz */
   (function () {
@@ -6992,6 +7673,46 @@ You review code for vulnerabilities. Be concise.</code></pre>
 
   /* ------------------------------------------------------------ QUESTIONS */
   var QUESTIONS = [
+    // ---- REVIEW (section 19)
+    { s: "review", q: "A coding agent writes a refactor, then in the same conversation you ask it to review its changes. It finds nothing, but a human later finds three bugs. What's the most likely reason?",
+      o: ["Extended thinking was off, so the review step didn't reason deeply enough", "The same session keeps its own reasoning, so it tends to agree with itself", "The review prompt was too short and needed a longer list of bug categories", "The conversation grew long and the diff fell out of the context window"],
+      a: 1, w: "Same-session self-review keeps the generator's reasoning in context, so it is less likely to question its own decisions. An independent instance catches more." },
+    { s: "review", q: "What's the best fix for that self-review problem?",
+      o: ["Ask the same session to review twice and compare the two lists", "Add \"be extremely critical\" to the review prompt in the same session", "Run the review as a separate instance that sees only the diff and criteria", "Switch the same conversation to a larger model for the review turn"],
+      a: 2, w: "Use a second, independent instance without the generator's context. Prompt wording, repetition or a bigger model in the same session keep the bias." },
+    { s: "review", q: "A pull request changes 14 files. One review pass gives detailed comments on some files, misses obvious bugs in others, and contradicts itself. What's the best design?",
+      o: ["Per-file local passes, then a separate cross-file integration pass", "Send all 14 files in one pass to a model with a larger context window", "Run three full single-pass reviews and keep findings seen at least twice", "Require developers to split every pull request into three files or fewer"],
+      a: 0, w: "Split the review: each file gets consistent local attention, then an integration pass checks how the changes fit together." },
+    { s: "review", q: "What does the integration pass catch that per-file passes can't?",
+      o: ["Style problems and naming inside each changed file", "Missing unit tests for functions inside a single file", "Mismatched interfaces and data flowing wrongly between files", "Spelling mistakes in comments and docstrings"],
+      a: 2, w: "Cross-file problems need two or more files in view: interfaces, data flow, contracts and duplicated logic." },
+    { s: "review", q: "Why doesn't a bigger context window fix a 14-file single-pass review?",
+      o: ["Bigger windows cost more, so the review is cut short to save tokens", "Fitting everything in doesn't stop attention spreading thin across files", "Larger-context models aren't allowed to review code in CI pipelines", "Diffs can't be sent to models that have very long context windows"],
+      a: 1, w: "The problem is attention dilution, not space. Decomposing into per-file and integration passes fixes it." },
+    { s: "review", q: "What should the independent reviewer instance receive?",
+      o: ["The generator's full conversation, so it understands every decision", "Only the list of file names, so the code itself can't bias it", "The generator's summary of its reasoning plus the final code", "The artifact to review plus the requirements and review criteria"],
+      a: 3, w: "Give it the work, what it should do, and explicit criteria. Passing the generator's reasoning brings the bias back." },
+    { s: "review", q: "Your reviewer reports a confidence level with each finding. What's the best use of it?",
+      o: ["Route low-confidence or critical findings to a human reviewer", "Drop every finding below high confidence to cut false positives", "Ignore it and post every finding, since self-ratings are unreliable", "Retry the review until every finding is reported as high confidence"],
+      a: 0, w: "Confidence sorts limited reviewer attention. Keep every finding; send uncertain or severe ones to a human." },
+    { s: "review", q: "Before relying on self-reported confidence for routing, what should you do?",
+      o: ["Ask the model to explain why each confidence value is correct", "Check on labelled examples that high-confidence findings are right more often", "Use the confidence values only for findings in test files", "Average the confidence across three runs of the same review"],
+      a: 1, w: "Calibrate first: confirm that high confidence really means higher accuracy on known cases." },
+    { s: "review", q: "In a CI pipeline, one claude -p step writes tests. How should the review step run?",
+      o: ["With --resume on the writing session, so it knows the intent", "As a separate claude -p invocation with its own fresh session", "In the same step, by appending \"now review\" to the prompt", "With --continue, so it picks up the most recent session"],
+      a: 1, w: "Generation and review are separate invocations. --resume and --continue would bring back the writer's context." },
+    { s: "review", q: "Which describes a multi-instance ensemble, and what does it mainly reduce?",
+      o: ["Per-file passes; it mainly reduces the cost of large reviews", "N independent reviews of the same input, aggregated; it reduces variance", "A coordinator with subagents; it reduces the number of tools per agent", "One review with extended thinking; it reduces invented findings"],
+      a: 1, w: "An ensemble repeats the same review and aggregates. Multi-pass, by contrast, decomposes a big review into narrower ones." },
+    { s: "review", q: "Why is \"three full reviews, keep what the majority found\" a weak answer for a big PR?",
+      o: ["Votes can't be counted when findings come back as JSON", "Three full reviews always cost more than one integration pass", "A real bug that only one run spots gets voted out", "Reviews from the same model always agree with each other"],
+      a: 2, w: "Majority voting can discard true positives that appear in only one run, and it doesn't fix uneven depth across files." },
+    { s: "review", q: "Which change most improves \"Claude reviews code it just generated\"?",
+      o: ["Add \"double-check carefully\" to the generation prompt", "Turn on extended thinking in the same session", "Have a fresh instance review against explicit criteria", "Lower the temperature for the review turn"],
+      a: 2, w: "Independence plus explicit criteria. The other options keep the same biased context." },
+    { s: "review", q: "A change edits one small function in one file. Do you need a multi-pass review?",
+      o: ["Yes, every change needs per-file and integration passes", "No; for a small single-file change the extra structure adds little", "Yes, but only the integration pass is needed", "No; small changes never need any review at all"],
+      a: 1, w: "Multi-pass is for large, multi-file changes. A small change still benefits from one independent review." },
     // ---- LOOP
     { s: "loop", q: "A response contains a text block (\"Let me check both cities\") and two tool_use blocks, with stop_reason \"tool_use\". What should the loop do next?",
       o: ["Strip the text block, append only the tool calls, then append both results", "Show the text to the user now, then run the two tools in the background", "Run both tools, append the reply unchanged, then one user turn of results", "Run the first tool, append its result, and let the model re-request the other"],
@@ -7035,6 +7756,9 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "loop", q: "Which single safeguard stops a misbehaving agent from looping forever and running up a large API bill?",
       o: ["A lower max_tokens value so that each individual reply is shorter", "A stop sequence that ends generation whenever the model repeats itself", "A maximum iteration count, after which the loop exits with an error", "A system prompt line telling the model to finish in as few steps as it can"],
       a: 2, w: "Always cap iterations (for _ in range(MAX_ITERATIONS)). When the cap is hit, exit and surface an error or partial result. Prompts and token limits don't bound the number of calls." },
+    { s: "loop", q: "What makes a loop 'agentic' rather than a pre-configured workflow?",
+      o: ["Claude decides which tool to call next, based on what it has learned so far", "The code calls tools in a fixed order and asks Claude to summarize at the end", "A decision tree in your program picks each tool from the user's first message", "Every tool runs once in parallel, and Claude merges the results afterwards"],
+      a: 0, w: "In an agentic loop the model chooses the next action from intermediate results. A fixed sequence or decision tree in code is a workflow, not model-driven." },
     // ---- HUB
     { s: "hub", q: "A subagent was given only \"Continue analyzing the issue\" and returned a shallow, generic answer. What is the most likely root cause?",
       o: ["The subagent's model is too small for open-ended analysis like this one", "The subagent should have read the coordinator's history before starting", "The subagent lacked web search, so it couldn't look up the missing details", "The coordinator sent a handoff with no context, constraints or output spec"],
@@ -7078,6 +7802,18 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "hub", q: "In the five-step decomposition framework, what does a strong coordinator decide before any subagent starts?",
       o: ["Which model each subagent should run on for cost", "How many tokens each subagent is allowed to spend", "Which subagent should be retried first if one fails", "How the results will be combined into the final answer"],
       a: 3, w: "Steps: objective, independent subtasks, specialization, expected outputs, and plan aggregation. Strong coordinators design the synthesis before delegating." },
+    { s: "hub", q: "A team must investigate why a regression appears across several services; the scope will only become clear after the first findings. Which decomposition fits?",
+      o: ["Prompt chaining with a fixed sequence of inspection steps written in advance", "Adaptive decomposition: map the problem first, then plan and revise subtasks", "Two independent agents, one per artifact type, each reporting separately", "One broad search over every changed file, ranked for manual follow-up"],
+      a: 1, w: "When the steps can't be known in advance, the plan has to come from what the first step finds and change as evidence appears. Chaining suits fixed, known steps." },
+    { s: "hub", q: "Two subagents report different market sizes: $48B from an analyst blog and $36B from a peer-reviewed study a year newer. What should the synthesis do?",
+      o: ["Average the two figures and report about $42B as the best estimate", "Report only the newer figure and drop the older one without comment", "Keep both with their sources and dates, and annotate the conflict", "Send both subagents back to search until their figures finally agree"],
+      a: 2, w: "Keep claim-to-source mappings through synthesis. Show both figures with source, method and date, and annotate the conflict; averaging or silently dropping one hides it." },
+    { s: "hub", q: "A synthesis draft misses two subtopics the user asked about. What should a well-designed coordinator do next?",
+      o: ["Publish the draft and note that two subtopics weren't covered this time", "Send targeted follow-up queries for the gaps, then re-run the synthesis", "Restart the whole pipeline from scratch with every subagent run again", "Ask the synthesis agent to fill the gaps from its own general knowledge"],
+      a: 1, w: "Iterative refinement: check the synthesis for gaps, re-delegate targeted queries to the right subagents, and re-synthesize until coverage is sufficient." },
+    { s: "hub", q: "Sources agree on some findings and disagree on others. How should the final research report present this?",
+      o: ["Merge all findings into one list ranked by how often each was found", "Report only what every source agrees on and leave disagreements out", "Separate well-established from contested findings, with their sources", "Pick the most recent source's view wherever the sources disagree"],
+      a: 2, w: "Keep consensus and disagreement visible: well-established findings in one part, contested ones in another, each with source and method, so readers can judge." },
     // ---- TASK
     { s: "task", q: "A multi-agent run completes with no errors, yet logs show no subagent was ever invoked. What is the most likely cause?",
       o: ["The coordinator's max_turns ran out before it could delegate", "Each subagent definition is missing its optional model field", "The subagent descriptions are too short for the model to match", "\"Agent\" is missing from the coordinator's allowed_tools list"],
@@ -7089,8 +7825,8 @@ You review code for vulnerabilities. Be concise.</code></pre>
       o: ["The research subagent loses access to its other listed tools", "Every nested subagent shares one context, so outputs get mixed", "Subagents spawning subagents, with runaway nesting and cost", "The coordinator can no longer see that subagent's final result"],
       a: 2, w: "Only the coordinator should hold the Agent tool. Giving it to subagents allows nested delegation that's hard to control or debug." },
     { s: "task", q: "On a current SDK, a developer writes allowed_tools=[\"Read\", \"Task\"] for the coordinator. What happens?",
-      o: ["Delegation works but subagents run sequentially, never in parallel", "Delegation silently doesn't work; the tool is now called \"Agent\"", "The SDK raises a validation error naming the unknown tool \"Task\"", "Delegation works, since \"Task\" is still accepted as an alias name"],
-      a: 1, w: "The tool was renamed from Task to Agent in Claude Code v2.1.63. Write \"Agent\" in allowed_tools." },
+      o: ["Delegation works but subagents run sequentially, never in parallel", "Delegation silently doesn't work, because only \"Agent\" is recognized", "The SDK raises a validation error naming the unknown tool \"Task\"", "Delegation works, since \"Task\" is still accepted as an alias name"],
+      a: 3, w: "The tool was renamed from Task to Agent in v2.1.63, and existing \"Task\" references still work as aliases. Prefer \"Agent\" in new code; the exam guide still says \"Task\"." },
     { s: "task", q: "You're writing code that detects when a subagent was launched. Why should it match both \"Task\" and \"Agent\"?",
       o: ["The SDK alternates the two names depending on which model is running", "\"Task\" still shows in the system:init list; \"Agent\" in tool_use blocks", "\"Task\" is used for sequential subagents and \"Agent\" for parallel ones", "Older subagents report \"Task\" until they are redefined in the config"],
       a: 1, w: "Today \"Agent\" appears in tool_use and tool result blocks; \"Task\" still appears in the system:init tools list. Detection code should match both." },
@@ -7121,6 +7857,9 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "task", q: "Why is the Agent tool opt-in rather than available to every agent by default?",
       o: ["Subagents take real actions, and the safest default is the least powerful", "Delegation only works on certain models, so it must be enabled by hand", "The Agent tool needs network access, which the SDK disables by default", "Subagents cost more tokens, so the SDK hides them to keep bills down"],
       a: 0, w: "Two reasons: safety (delegation shouldn't happen as a side effect, since subagents act) and composability (the default is the least powerful, most predictable setup)." },
+    { s: "task", q: "How should a research coordinator's own prompt be written, according to the exam guide?",
+      o: ["As a numbered list of the exact tool calls to make in a fixed order", "As a single line naming the topic, so the model has full freedom", "As the research goal and quality criteria, not a fixed procedure", "As a copy of every subagent's prompt, so it knows what each will do"],
+      a: 2, w: "Stating goals and quality criteria lets the coordinator adapt its plan to what it finds; a step-by-step procedure makes it rigid." },
     // ---- HOOKS
     { s: "hooks", q: "The system prompt says \"Never run DELETE on production,\" yet 1 run in 200 still issues one. What change actually guarantees the rule?",
       o: ["A PostToolUse hook that alerts the team whenever a DELETE is executed", "Repeating the rule in capitals at both the start and end of the prompt", "A PreToolUse gate in code that denies any DELETE against production", "Few-shot examples of Claude refusing DELETE statements on production"],
@@ -7164,6 +7903,12 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "hooks", q: "Answers about your company's current pricing are often wrong. Why can't a better prompt alone fix this?",
       o: ["Pricing questions need a larger model, not a better written prompt", "A prompt gives instructions, not data; it needs retrieval or tools", "The model ignores long prompts once the context passes a set size", "A prompt can fix it, but only if it's placed after the user question"],
       a: 1, w: "Knowledge cutoffs, hallucination and missing context are fixed by architecture: grounding through retrieval, tools or data pipelines, not wording." },
+    { s: "hooks", q: "process_refund must never run before get_customer has verified the customer. Which design guarantees this?",
+      o: ["A system prompt line saying to always call get_customer first", "A few-shot example showing get_customer called before a refund", "A tool description on process_refund asking for verification first", "A PreToolUse hook that denies process_refund until an ID is verified"],
+      a: 3, w: "Prompts and descriptions give probabilistic compliance. A prerequisite gate in a hook blocks the call every time until the prerequisite is met." },
+    { s: "hooks", q: "MCP tools return dates as Unix timestamps in one place and ISO 8601 strings in another, and Claude mixes them up. What's the best fix?",
+      o: ["A PostToolUse hook that converts every date to one format", "A system prompt explaining both date formats in detail", "A PreToolUse hook that blocks tools returning timestamps", "A larger max_tokens so Claude can reason about both formats"],
+      a: 0, w: "PostToolUse hooks transform tool results before Claude sees them, so normalizing formats there removes the inconsistency at the source." },
     // ---- TOOLS
     { s: "tools", q: "What is the primary signal Claude uses to choose between your tools?",
       o: ["Each tool's description", "The order tools are listed", "The tool name's word count", "Each tool's function code"],
@@ -7203,13 +7948,16 @@ You review code for vulnerabilities. Be concise.</code></pre>
       a: 2, w: "Server tools include web search, web fetch and code execution. You enable them; Anthropic runs them. The others are client tools your code runs." },
     { s: "tools", q: "On an older model, you need Claude to call extract_invoice and nothing else on every request. Which tool_choice does that?",
       o: ["{\"type\": \"any\", \"name\": \"extract_invoice\"}", "{\"type\": \"tool\", \"name\": \"extract_invoice\"}", "{\"type\": \"auto\", \"force\": \"extract_invoice\"}", "{\"type\": \"required\", \"tool\": \"extract_invoice\"}"],
-      a: 1, w: "type tool forces one named tool; any forces some tool; auto lets Claude decide; none disables tools. Note: the newest Opus/Sonnet 5.5 reject any and tool; use auto with strict tool use there." },
+      a: 1, w: "type tool forces one named tool; any forces some tool; auto lets Claude decide; none disables tools. Note: Opus/Sonnet 5.5 and 5.6 reject any and tool; use auto with strict tool use there." },
     { s: "tools", q: "You pass three tools and set no tool_choice. Which mode applies?",
       o: ["auto: Claude decides whether to use a tool", "tool: Claude must use the first tool listed", "any: Claude must use at least one tool", "none: tools are off unless you ask for one"],
       a: 0, w: "auto is the default when tools are provided; none is the default when no tools are provided." },
     { s: "tools", q: "You send a dashboard screenshot with \"We expected ~1,200 signups; does anything look off?\" What does multimodal input let Claude do?",
       o: ["Rebuild the dashboard query that made the chart", "Read the image only after OCR converts it to text", "Reason over the image and your expectation together", "Extract the chart's pixels into a CSV for your code"],
       a: 2, w: "Claude combines both inputs in one prompt and reasons about what the chart means against the expectation you gave it." },
+    { s: "tools", q: "Claude Code's Edit fails because the text to replace appears several times in the file. What's the right fallback?",
+      o: ["Include surrounding lines to make it unique, or Read then Write the file", "Retry the same Edit call, since a second attempt usually finds a match", "Switch to Grep, which can change text in place across the whole file", "Use Glob to find the file again, then repeat the identical Edit call"],
+      a: 0, w: "Edit needs text that matches exactly once. Make the match unique with more context; if that can't work, Read the file and Write the full new version. Grep and Glob only search." },
     // ---- ERRORS
     { s: "errors", q: "A weather API call times out once, then succeeds on the next attempt. What type of failure was it?",
       o: ["Validation error", "Transient error", "Permission error", "Business rule"],
@@ -7256,6 +8004,9 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "errors", q: "A tool retries on HTTP 400, 401, 403, 429 and 503. Which of these should it actually retry?",
       o: ["403 and 503", "400 and 429", "401 and 503", "429 and 503"],
       a: 3, w: "429 and 503 are transient. 400 is validation, 401 authentication and 403 permission: fail fast on those." },
+    { s: "errors", q: "An MCP tool times out. Which result gives the calling agent what it needs to decide what to do next?",
+      o: ["A normal result whose text says \"no data\", so the agent can carry on", "An exception that ends the whole workflow so a person can investigate it", "isError: true with errorCategory \"transient\" and isRetryable: true", "An empty JSON array, which the agent can read as zero matching results"],
+      a: 2, w: "The isError flag marks a failure; errorCategory and isRetryable tell the agent whether to retry. An empty or \"no data\" result hides the failure as a false empty result." },
     // ---- MCP
     { s: "mcp", q: "Your team wants every developer to get the same MCP servers automatically after cloning the repo. Where should they be defined?",
       o: ["In the project CLAUDE.md, under an MCP servers heading", "In .claude/settings.local.json, ignored by git", "In .mcp.json at the repo root, committed to git", "In each developer's ~/.claude.json, set up by hand"],
@@ -7302,6 +8053,12 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "mcp", q: "Which remote MCP transport is recommended today, and which is deprecated?",
       o: ["stdio is recommended; HTTP is deprecated", "SSE is recommended; HTTP is deprecated", "HTTP is recommended; SSE is deprecated", "HTTP is recommended; stdio is deprecated"],
       a: 2, w: "Streamable HTTP is the recommended remote transport. SSE still works but is deprecated. stdio is for local servers, not deprecated." },
+    { s: "mcp", q: "Agents keep making many exploratory tool calls just to learn which documents and schemas exist. Which MCP feature addresses this?",
+      o: ["A prompt telling the agent to call the list tool at most once per task", "A larger tool description that lists every document name in the text", "A higher max_tokens value so the agent can explore in fewer turns", "Exposing the content catalog as an MCP resource the application attaches"],
+      a: 3, w: "Resources are read-only, application-controlled data. A catalog resource shows what exists up front, so the agent doesn't need exploratory calls to discover it." },
+    { s: "mcp", q: "Your team's MCP code-search tool is better than Grep, but the agent keeps using Grep. What should you change first?",
+      o: ["Remove Grep from every agent so the MCP tool is the only choice", "Rename the MCP tool to Grep so the agent picks it out of habit", "Give the MCP tool a detailed description of what it does better", "Move the MCP server from project scope into your user scope"],
+      a: 2, w: "Agents choose tools from their descriptions. A detailed description that says when and why the MCP tool is better makes the agent prefer it." },
     // ---- SCOPE
     { s: "scope", q: "An agent was given 50 tools \"so it never gets stuck\". What's the most likely effect?",
       o: ["Slower responses, but with no effect on answer accuracy", "More wrong tool picks and less context left for the task", "Better answers, since Claude can always find a fitting tool", "No real effect, since unused tools are ignored entirely"],
@@ -7345,6 +8102,15 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "scope", q: "What is the final step of the scoping process?",
       o: ["Document the scope as the agent's design contract", "Benchmark the agent with every tool switched on", "Merge the agent's tools into one shared toolset", "Add one spare tool in case the agent gets stuck"],
       a: 0, w: "Job in one sentence → required tools → remove duplicates owned elsewhere → document the scope." },
+    { s: "scope", q: "An agent has 18 tools and keeps choosing the wrong one. What does the exam guide recommend?",
+      o: ["Give each subagent only the 4–5 tools its role needs", "Keep all 18 but put the most used tools first in the list", "Merge all 18 into one generic tool with an action parameter", "Add a system prompt line ranking the 18 tools by importance"],
+      a: 0, w: "Large toolsets hurt selection. Scope tools by role; for a frequent cross-role need, add one narrow scoped tool instead of the whole toolset." },
+    { s: "scope", q: "A synthesis agent often needs to check a single fact, which currently means a round trip through the coordinator to the search agent. What's the best design?",
+      o: ["Give the synthesis agent the search agent's complete toolset", "Give the synthesis agent a narrow, scoped verify_fact tool", "Have the synthesis agent skip facts it can't check itself", "Merge the synthesis and search agents into a single agent"],
+      a: 1, w: "A scoped cross-role tool covers the frequent need without giving the agent a whole extra toolset, which would hurt its tool selection and widen its permissions." },
+    { s: "scope", q: "A research subagent uses a generic fetch_url tool and sometimes fetches pages it shouldn't. What does the exam guide suggest?",
+      o: ["Add a line to its prompt listing the domains it must never open", "Replace it with a constrained load_document that validates URLs", "Remove the subagent's web access and have the coordinator fetch", "Log every fetched URL and review the log at the end of each week"],
+      a: 1, w: "Replacing a generic tool with a constrained one that validates its input enforces the boundary in the tool instead of hoping the prompt is followed." },
     // ---- CLAUDE.MD
     { s: "claudemd", q: "A new developer clones the repo and Claude Code ignores the team's conventions. A senior developer's Claude follows them perfectly. Most likely cause?",
       o: ["The project CLAUDE.md is over 200 lines, so it was truncated", "The new developer forgot to run /init after cloning the repo", "The new developer's Claude Code version is too old for CLAUDE.md", "The rules live in the senior's ~/.claude/CLAUDE.md, not the repo"],
@@ -7437,6 +8203,9 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "skills", q: "Claude needs to read tickets from your Jira instance. Which feature provides that?",
       o: ["An MCP server for Jira", "A skill about Jira tickets", "A hook on Jira commands", "A CLAUDE.md Jira section"],
       a: 0, w: "MCP expands what Claude can access; skills shape how it behaves. Always applies → CLAUDE.md; some tasks → skill; event → hook; external system → MCP." },
+    { s: "skills", q: "A developer wants their own variant of the team's /commit skill without affecting teammates. What does the exam guide recommend?",
+      o: ["Edit the shared .claude/skills/commit/SKILL.md for their own format", "Add username conditions to the shared skill's frontmatter fields", "Set override: true in a copy of the skill kept in the repository", "A personal skill in ~/.claude/skills/ with a different name"],
+      a: 3, w: "The guide places personal variants in ~/.claude/skills/ under a different name so teammates are unaffected. Editing the shared skill changes it for everyone." },
     // ---- RULES
     { s: "rules", q: "Where do path-specific rules live, and what makes them path-specific?",
       o: ["Files in .claude/rules/ with a YAML paths: list of globs", "Sections in the root CLAUDE.md headed with a file path", "Entries in .mcp.json that map each folder to its rules", "Files named CLAUDE.md placed inside every target folder"],
@@ -7483,6 +8252,9 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "rules", q: "A skill says \"fix the bug we just discussed\" and uses context: fork. What goes wrong?",
       o: ["The fork runs in parallel and races the main conversation", "The fork re-reads every file, so it runs out of context", "The fork has no chat history, so it doesn't know the bug", "The fork can't edit files, so it can only describe a fix"],
       a: 2, w: "Don't fork skills that depend on earlier conversation context, and don't fork small skills either." },
+    { s: "rules", q: "Which task is the best fit for direct execution rather than plan mode?",
+      o: ["Splitting a monolith into services, with boundaries still undecided", "Fixing one bug in one function, with a clear stack trace to follow", "Migrating a logging library used across forty-five different files", "Choosing between two caching designs that touch many separate modules"],
+      a: 1, w: "Plan mode is for large, multi-file, architectural or unclear changes. A small, well-scoped fix gains nothing from planning first." },
     // ---- CLI
     { s: "cli", q: "A CI job runs claude \"Review this PR for security issues\" and hangs until it times out. What's the fix?",
       o: ["Add --verbose so the hang shows up in the logs", "Add --continue so it reuses the last CI session", "Set --output-format json so output is parsable", "Add -p so it runs non-interactively and exits"],
@@ -7529,6 +8301,15 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "cli", q: "A read-only review job runs with --allowedTools \"Bash,Edit,Write\". What does this violate?",
       o: ["Session isolation: the job shares one context", "Determinism: tool calls make output unstable", "Least privilege: allow only Read, Grep, Glob", "Structured output: the job needs a JSON schema"],
       a: 2, w: "Scope CI permissions to the job, just as you scope agent tools. A review job doesn't need to edit files or run arbitrary commands." },
+    { s: "cli", q: "After a developer pushes fixes, the CI review bot reposts comments on issues that were already resolved. What's the best fix?",
+      o: ["Lower the temperature so the reviewer reports fewer findings overall", "Include the earlier findings and ask only for new or unfixed issues", "Run the review only once per pull request, on the very first commit", "Raise the severity threshold so only critical findings get posted"],
+      a: 1, w: "Incremental re-review: give the reviewer its earlier findings and ask only for new or still-unaddressed issues, so it stops repeating resolved comments." },
+    { s: "cli", q: "You return to yesterday's named session, but teammates have since rewritten most of the files Claude analysed. What does the guide recommend?",
+      o: ["Resume it as is, since the session restores everything Claude read before", "Fork the session, so the stale analysis stays in a copy of the conversation", "Start a new session with a short summary of the findings that still hold", "Resume it and raise max_tokens so Claude can re-read every file at once"],
+      a: 2, w: "Resume when the earlier context is still true. When most tool results are stale, start fresh with a summary; for a few changed files, resume and tell Claude which ones changed." },
+    { s: "cli", q: "From one shared codebase analysis, you want to try two different refactoring approaches and keep both conversations. Which feature does this?",
+      o: ["Running /compact once for each approach inside the same session", "Starting two new sessions and pasting the full transcript into each one", "Resuming the session twice in two terminals without any other options", "Forking the session: --fork-session in the CLI, fork_session in the SDK"],
+      a: 3, w: "A fork copies the conversation into a new session, so each branch continues independently and the original stays untouched." },
     // ---- FEWSHOT
     { s: "fewshot", q: "A code reviewer produces many false positives. The team adds \"Be conservative and only report issues you're confident about.\" Precision doesn't improve. Why?",
       o: ["Confidence filters only work when combined with a JSON output schema", "The instruction must be repeated after every single tool call to work", "Claude can only follow conservative instructions when temperature is 0", "It gives Claude no concrete test to apply, so judgment still varies"],
@@ -7575,6 +8356,12 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "fewshot", q: "Which prompt applies the Task · Constraints · Format framework?",
       o: ["\"Explain marketing. Be clear, be accurate, and be very helpful.\"", "\"Explain marketing in as much detail as you can manage, please.\"", "\"You are a world-class marketing expert. Explain marketing now.\"", "\"Explain marketing for beginners, under 150 words, in five bullets.\""],
       a: 3, w: "Task (explain marketing), constraints (beginners, simple language, under 150 words), format (five bullets)." },
+    { s: "fewshot", q: "A developer wants a caching layer in a domain they don't know well, and the requirements are vague. Which technique fits best?",
+      o: ["Give a long prose description and let Claude implement it straight away", "Ask Claude to write the full implementation, then review it line by line", "The interview pattern: Claude asks questions until it could write the spec", "Send all edge cases one at a time after the first version is finished"],
+      a: 2, w: "The interview pattern surfaces things the developer hadn't considered (invalidation, failure modes) before any code is written. It's the guide's answer for fuzzy requirements." },
+    { s: "fewshot", q: "Claude keeps misreading a prose description of how dates should be transformed. What's the most effective fix?",
+      o: ["Repeat the description in capital letters at the top of the prompt", "Lower the temperature so the interpretation stays the same each run", "Move the description into CLAUDE.md so it loads in every session", "Show 2–3 concrete input/output examples of the transformation"],
+      a: 3, w: "When prose is interpreted inconsistently, a few concrete input/output examples show exactly what's meant. Emphasis, temperature and file location don't remove the ambiguity." },
     // ---- SCHEMA
     { s: "schema", q: "A pipeline asks Claude to \"return the result as JSON\" and sometimes gets code fences or trailing commas. What's the standard fix?",
       o: ["Add \"Return ONLY valid JSON\" in capitals at the end of the prompt", "Retry the request every time json.loads raises a parsing error", "Define a tool with an input schema and read the tool_use input", "Strip code fences and trailing commas with a regex before parsing"],
@@ -7618,9 +8405,18 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "schema", q: "How many retry-with-feedback attempts are typical before surfacing the error?",
       o: ["1 attempt only", "Until it passes", "5 to 10 attempts", "2 to 3 attempts"],
       a: 3, w: "Cap at 2–3, then surface the failure instead of looping." },
-    { s: "schema", q: "In the current Claude API, what actually guarantees the tool input matches your schema?",
+    { s: "schema", q: "On the Claude 5.5 models and earlier, what guarantees the tool input matches your schema?",
       o: ["Setting temperature to 0 and adding \"follow the schema\"", "Listing the schema in the system prompt as well as the tool", "\"strict\": true on the tool, with additionalProperties: false", "Forcing the tool with tool_choice on the newest 5.5 models"],
-      a: 2, w: "Only strict mode (or the JSON outputs feature) guarantees compliance. Without it, simple schemas are followed reliably but not enforced; the newest 5.5 models reject forced tool_choice." },
+      a: 2, w: "Up to the 5.5 models, only strict mode (or the JSON outputs feature) guarantees compliance. On Opus 5.6 and Sonnet 5.6 (Structured Outputs v2, December 2026) even strict mode no longer guarantees a match, so validate the output yourself." },
+    { s: "schema", q: "An invoice's line items add up to 1,250,000 but the document states a total of 1,375,000. How should the extraction handle this?",
+      o: ["Record both totals and set conflict_detected: true for human review", "Overwrite the stated total with the sum so the record is consistent", "Retry the extraction until the line items add up to the stated total", "Drop the line items and keep only the total printed on the document"],
+      a: 0, w: "A calculated_total vs stated_total check catches semantic errors a schema can't. Flag the mismatch for review instead of silently 'fixing' or retrying." },
+    { s: "schema", q: "Extraction keeps returning null for a supplier tax ID. You confirm the documents don't contain one. What should you do?",
+      o: ["Retry with error feedback until the model returns a tax ID value", "Accept null: a retry can't extract data the document doesn't contain", "Make the field required so the model is forced to provide a value", "Add few-shot examples showing tax IDs so the model learns to find them"],
+      a: 1, w: "Retry with error feedback fixes format and structure mistakes. If the information isn't in the source, retrying or requiring the field only invites a made-up value." },
+    { s: "schema", q: "In a Python extraction pipeline, what does a Pydantic model add on top of the JSON schema in the tool definition?",
+      o: ["Validators that check meaning, such as line items summing to the total", "A guarantee that Claude will never return a value of the wrong type", "Automatic retries that resend the request until validation passes", "Faster responses, because Claude reads Pydantic models more quickly"],
+      a: 0, w: "The schema fixes the shape; Pydantic validators can also check semantic rules and produce precise error text to feed back in a retry. Retries are still your code's job." },
     // ---- API
     { s: "api", q: "What single question decides between the synchronous API and the Batch API?",
       o: ["Is a user or system actively waiting on the response?", "Is the prompt longer than the model's context window?", "Does the request need tools, images or extended thinking?", "Will the output be longer than 4,096 tokens or not?"],
@@ -7667,6 +8463,9 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "api", q: "Which task is the best fit for extended thinking?",
       o: ["Autocompleting code as the developer types it", "Diagnosing a subtle bug that spans several files", "Answering \"What are your opening hours today?\"", "Tagging 50,000 product descriptions by category"],
       a: 1, w: "Thinking adds depth at the cost of latency and billed thinking tokens. Use it for hard multi-step problems, not simple, high-volume or instant tasks." },
+    { s: "api", q: "You're about to process 20,000 documents with the Message Batches API. What should you do first?",
+      o: ["Submit all 20,000 now, then rerun the whole batch if quality is low", "Use the synchronous API for all of them, since batches can't be fixed", "Refine the prompt on a small sample, then send the batch", "Split them into 20 batches and submit them all at the same moment"],
+      a: 2, w: "Sample-first refinement catches prompt problems cheaply. Afterwards, resubmit only the failed items, matched by custom_id, instead of rerunning everything." },
     // ---- CONTEXT
     { s: "context", q: "Early in a long chat the customer agreed to a $89.99 refund. Fifty turns later the assistant says \"about $90\". What happened?",
       o: ["Older turns were summarized and the exact value got rounded", "The refund tool returned a rounded value on its second call", "The model's temperature rose as the conversation got longer", "Claude chose to simplify the number to make it easier to read"],
@@ -7713,6 +8512,15 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "context", q: "Which is NOT one of the three costs of verbose tool results?",
       o: ["They add latency and token cost each step", "They make the tool's JSON output invalid", "They fill the context window with clutter", "They bury the needed fields among the rest"],
       a: 1, w: "The three costs: fills the window, buries the answer, slows and costs. Verbosity doesn't make JSON invalid." },
+    { s: "context", q: "A long multi-agent analysis crashes halfway through. How can the coordinator avoid redoing the finished work?",
+      o: ["Each agent writes progress to a manifest the coordinator reloads", "Raise max_tokens so the next run can finish everything in one pass", "Resume the crashed session and ask the agents what they remember", "Rerun the whole analysis, since partial results can't be trusted"],
+      a: 0, w: "Manifest-based recovery: each agent records what's done, what's pending and where results are, so after a crash only the unfinished parts are re-run." },
+    { s: "context", q: "A large exploration runs in phases. How should findings move from one phase to the next?",
+      o: ["Summarize each phase's findings and inject them into the next phase's subagents", "Pass the full raw transcript of each phase to every subagent in the next one", "Let next-phase subagents re-explore from scratch so their view is unbiased", "Keep findings only in the coordinator and never share them with subagents"],
+      a: 0, w: "Summaries carry what matters into the next phase without flooding each subagent's context with raw exploration output." },
+    { s: "context", q: "A coordinator passes five long subagent reports to a synthesis agent, which keeps missing findings from the middle reports. What's the best fix?",
+      o: ["Put a key-findings summary first, then each report under a clear header", "Ask the synthesis agent to read every report twice before it writes", "Send the five reports in a random order on each run to spread risk", "Raise max_tokens so the synthesis agent can produce a longer answer"],
+      a: 0, w: "Models attend best to the start and end of long inputs. A key-findings summary up front plus explicit section headers keeps middle content from being lost." },
     // ---- ESCALATE
     { s: "escalate", q: "A customer writes \"Can I just talk to a real person?\" about a password reset the bot could easily fix. What should the agent do?",
       o: ["Offer the FAQ link and connect them only if they ask again", "Fix the reset first, since that is faster for the customer", "Ask them to describe the issue before connecting them", "Hand off right away, acknowledging it, with no fixes first"],
@@ -7759,6 +8567,12 @@ You review code for vulnerabilities. Be concise.</code></pre>
     { s: "escalate", q: "What should a good handoff to a human include?",
       o: ["A short summary plus case facts: IDs, amounts, dates", "Only the customer's last message, so it stays short", "The full transcript and nothing else, to save time", "The agent's confidence score and sentiment rating"],
       a: 0, w: "Hand off well so the human doesn't make the customer repeat everything." },
+    { s: "escalate", q: "Overall extraction accuracy is 97%, and the team wants to cut human review. What should they check first?",
+      o: ["Whether the model's self-reported confidence averages above 90%", "Whether the 97% held for a second week of production traffic", "Whether reviewers agree with each other on a random sample", "Accuracy by document type and by field, using stratified sampling"],
+      a: 3, w: "An overall figure can hide weak document types or fields. Validate by segment, keep stratified sampling of high-confidence items, and calibrate field-level confidence on labeled data." },
+    { s: "escalate", q: "An agent escalates a refund dispute. The human agent can't see the conversation. What must the handoff include?",
+      o: ["Only the full transcript, attached for the human agent to read later on", "Customer ID, root cause, the amount involved and the recommended action", "A note saying the customer is upset and needs urgent attention today", "The agent's confidence score and the list of tools it called earlier"],
+      a: 1, w: "A structured handoff stands on its own: customer details, root cause, figures such as the refund amount, what was tried, and the recommended action." },
     // ---- ERRCTX
     { s: "errctx", q: "A subagent reports only {\"status\": \"error\"} to the coordinator. What's the main risk?",
       o: ["The coordinator will crash, since it can't parse the short report", "The API rejects error reports that have no message field", "Nothing, as long as the coordinator retries the subagent", "The coordinator must guess, and guesses become wrong answers"],
@@ -7912,7 +8726,7 @@ You review code for vulnerabilities. Be concise.</code></pre>
   document.querySelectorAll("[data-quiz]").forEach(makeQuiz);
 
   /* ------------------------------------------------------------ ROUTER */
-  var VIEWS = ["home", "loop", "hub", "task", "hooks", "tools", "errors", "mcp", "scope", "claudemd", "skills", "rules", "cli", "fewshot", "schema", "api", "context", "escalate", "errctx", "refcli", "refslash", "refmcp", "reffiles", "quiz"];
+  var VIEWS = ["home", "loop", "hub", "task", "hooks", "tools", "errors", "mcp", "scope", "claudemd", "skills", "rules", "cli", "fewshot", "schema", "api", "context", "escalate", "errctx", "review", "refcli", "refslash", "refmcp", "reffiles", "quiz"];
   function show(name) {
     var h = (typeof name === "string" && name) ? name : (location.hash || "").replace("#", "");
     if (VIEWS.indexOf(h) < 0) h = "home";
